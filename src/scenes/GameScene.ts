@@ -740,8 +740,83 @@ export class GameScene extends Phaser.Scene {
     this.leftMetaPanel  = new MetaIconPanel(this, 'left');
     this.rightMetaPanel = new MetaIconPanel(this, 'right');
 
+    this.rightMetaPanel.addIcon(this.createMyPetIcon());
     this.rightMetaPanel.addIcon(this.createShopIcon());
     this.rightMetaPanel.addIcon(this.createRouletteIcon());
+  }
+
+  /** 마이펫 아이콘 (임시 그래픽 — 펫룸 기능 구현 전 플레이스홀더) */
+  private createMyPetIcon(): Phaser.GameObjects.Container {
+    const size = UI_LAYOUT.meta.iconSize;
+    const half = size / 2;
+
+    const container = this.add.container(0, 0);
+    container.setSize(size, size).setInteractive({ useHandCursor: true });
+
+    const bg = this.add.graphics();
+    bg.fillStyle(0xffffff, 0.88);
+    bg.fillRoundedRect(-half, -half, size, size, 20);
+    bg.lineStyle(3, 0xffaa44, 1);
+    bg.strokeRoundedRect(-half, -half, size, size, 20);
+
+    const icon = this.add.text(0, -14, '🐾', {
+      fontSize: '44px',
+    }).setOrigin(0.5, 0.5);
+
+    const label = this.add.text(0, half - 24, '마이펫', {
+      fontSize: '24px',
+      color: '#cc6600',
+      fontStyle: 'bold',
+    }).setOrigin(0.5, 0.5);
+
+    container.add([bg, icon, label]);
+
+    // 펫룸 기능 구현 전 — 탭 시 준비 중 토스트 표시
+    container.on('pointerdown', () => {
+      this.showMyPetComingSoon();
+    });
+
+    return container;
+  }
+
+  private showMyPetComingSoon(): void {
+    const existing = this.children.getByName('mypet_toast');
+    if (existing) return;
+
+    const cx = BASE_WIDTH / 2;
+    const cy = BASE_HEIGHT * 0.42;
+    const toast = this.add.text(cx, cy, '펫룸 준비 중이에요 🐾', {
+      fontSize: '40px',
+      fontStyle: 'bold',
+      color: '#ffffff',
+      stroke: '#884400',
+      strokeThickness: 6,
+      backgroundColor: '#cc660088',
+      padding: { x: 30, y: 14 },
+    })
+      .setName('mypet_toast')
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.HUD + 3)
+      .setAlpha(0);
+
+    this.tweens.add({
+      targets: toast,
+      alpha: 1,
+      duration: 200,
+      ease: 'Sine.easeOut',
+      onComplete: () => {
+        this.time.delayedCall(1200, () => {
+          this.tweens.add({
+            targets: toast,
+            alpha: 0,
+            duration: 400,
+            ease: 'Sine.easeIn',
+            onComplete: () => toast.destroy(),
+          });
+        });
+      },
+    });
   }
 
   /** 상점 아이콘 (임시 그래픽 — 추후 스프라이트 리소스로 교체 예정) */
