@@ -2,13 +2,16 @@ import Phaser from 'phaser';
 import type { CloudIsland } from '@entities/CloudIsland';
 import { DEPTH, ITEM_CONFIG } from '@config/constants';
 
+interface CapsuleEntry {
+  cloud: CloudIsland;
+  image: Phaser.GameObjects.Image;
+  floatTime: number;
+}
+
 export class CharacterCapsuleItemSystem {
   private scene: Phaser.Scene;
 
-  private attachedCloud: CloudIsland | null = null;
-  private capsuleImage: Phaser.GameObjects.Image | null = null;
-  private capsuleActive: boolean = false;
-  private floatTime: number = 0;
+  private capsules: CapsuleEntry[] = [];
 
   private p1CloudCount: number = 0;
   private nextSpawnAt: number;
@@ -18,16 +21,29 @@ export class CharacterCapsuleItemSystem {
     this.nextSpawnAt = ITEM_CONFIG.CAPSULE_ITEM_FIRST_SPAWN;
   }
 
-  get attachedCloudId(): string | null { return this.attachedCloud?.id ?? null; }
+  /** GameScene에서 충돌 체크용 — 현재 활성 캡슐이 붙은 구름 ID 목록 */
+  get attachedCloudIds(): string[] {
+    return this.capsules.map(c => c.cloud.id);
+  }
+
+  /** 기존 단일 ID 호환용 (충돌 체크 첫 번째 항목) */
+  get attachedCloudId(): string | null {
+    return this.capsules[0]?.cloud.id ?? null;
+  }
 
   onPattern1CloudSpawned(
     cloud: CloudIsland,
     ...occupiedCloudIds: (string | null)[]
   ): void {
     this.p1CloudCount++;
-    if (this.capsuleActive || this.p1CloudCount < this.nextSpawnAt) return;
+    if (this.p1CloudCount < this.nextSpawnAt) return;
 
     if (occupiedCloudIds.some((id) => id !== null && id === cloud.id)) {
+      this.nextSpawnAt = this.p1CloudCount + 1;
+      return;
+    }
+    // 이미 이 구름에 캡슐이 있으면 스킵
+    if (this.capsules.some(c => c.cloud.id === cloud.id)) {
       this.nextSpawnAt = this.p1CloudCount + 1;
       return;
     }
@@ -37,61 +53,71 @@ export class CharacterCapsuleItemSystem {
   }
 
   update(delta: number, cameraScrollY: number): void {
-    if (!this.capsuleActive || !this.capsuleImage || !this.attachedCloud) return;
+    for (let i = this.capsules.length - 1; i >= 0; i--) {
+      const entry = this.capsules[i]!;
 
-    if (this.attachedCloud.isFalling) {
-      this.removeCapsule();
-      return;
-    }
+      if (entry.cloud.isFalling) {
+        this.removeEntry(i);
+        continue;
+      }
 
-    this.floatTime += delta / 1000;
-    const floatOffset = Math.sin(this.floatTime * Math.PI * 1.2) * 8;
+      entry.floatTime += delta / 1000;
+      const floatOffset = Math.sin(entry.floatTime * Math.PI * 1.2) * 8;
 
-    this.capsuleImage.setPosition(
-      this.attachedCloud.x,
-      this.attachedCloud.topY - ITEM_CONFIG.CAPSULE_ITEM_HOVER_Y + floatOffset,
-    );
+      entry.image.setPosition(
+        entry.cloud.x,
+        entry.cloud.topY - ITEM_CONFIG.CAPSULE_ITEM_HOVER_Y + floatOffset,
+      );
 
-    if (this.attachedCloud.y > cameraScrollY + 2100) {
-      this.removeCapsule();
+      if (entry.cloud.y > cameraScrollY + 2100) {
+        this.removeEntry(i);
+      }
     }
   }
 
-  /** 플레이어가 구름에 착지했을 때 호출. 해당 구름에 캡슐이 있으면 true 반환. */
-  checkLanding(cloud: CloudIsland): boolean {
-    if (!this.capsuleActive || this.attachedCloud?.id !== cloud.id) return false;
-    this.removeCapsule();
-    return true;
+  /**
+   * 플레이어가 구름에 착지했을 때 호출.
+   * 캡슐이 있으면 월드 좌표(연출용)를 반환하고 캡슐을 제거한다. 없으면 null.
+   */
+  checkLanding(cloud: CloudIsland): { worldX: number; worldY: number } | null {
+    const idx = this.capsules.findIndex(c => c.cloud.id === cloud.id);
+    if (idx === -1) return null;
+
+    const entry = this.capsules[idx]!;
+    const worldX = entry.cloud.x;
+    const worldY = entry.cloud.topY - ITEM_CONFIG.CAPSULE_ITEM_HOVER_Y;
+    this.removeEntry(idx);
+    return { worldX, worldY };
   }
 
   onCloudRemoved(cloud: CloudIsland): void {
-    if (this.attachedCloud?.id === cloud.id) {
-      this.removeCapsule();
-    }
+    const idx = this.capsules.findIndex(c => c.cloud.id === cloud.id);
+    if (idx !== -1) this.removeEntry(idx);
   }
 
   clearAll(): void {
-    this.removeCapsule();
+    for (let i = this.capsules.length - 1; i >= 0; i--) {
+      this.removeEntry(i);
+    }
   }
 
   // ─── private ───────────────────────────────────────────
 
   private attachToCloud(cloud: CloudIsland): void {
-    this.attachedCloud = cloud;
-    this.capsuleActive = true;
-    this.floatTime = 0;
-
-    this.capsuleImage = this.scene.add
+    const image = this.scene.add
       .image(cloud.x, cloud.topY - ITEM_CONFIG.CAPSULE_ITEM_HOVER_Y, 'item_character_capsule')
       .setDisplaySize(144, 144)
       .setDepth(DEPTH.ITEM);
+
+    this.capsules.push({ cloud, image, floatTime: 0 });
   }
 
-  private removeCapsule(): void {
-    this.capsuleActive = false;
-    this.attachedCloud = null;
-    this.capsuleImage?.destroy();
-    this.capsuleImage = null;
+  private removeEntry(idx: number): void {
+    const entry = this.capsules[idx];
+    if (entry) {
+      entry.image.destroy();
+      this.capsules.splice(idx, 1);
+    }
   }
 
   private scheduleNext(): void {

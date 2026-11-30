@@ -57,6 +57,11 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('item_time_boost',         'assets/images/items/item_time_boost.png');
     this.load.image('item_character_capsule',  'assets/images/items/item_character_capsule.png');
 
+    this.load.image('effect_capsule_acquire',      'assets/images/effects/ingame/capsule/effect_capsule_acquire.png');
+    this.load.image('effect_capsule_sparkle',      'assets/images/effects/ingame/capsule/effect_capsule_sparkle.png');
+    this.load.image('effect_capsule_glow',         'assets/images/effects/ingame/capsule/effect_capsule_glow.png');
+    this.load.image('effect_capsule_arrival_ring', 'assets/images/effects/ingame/capsule/effect_capsule_arrival_ring.png');
+
     this.load.image('effect_landing_01', 'assets/images/effects/ingame/effect_landing_cloud_01.png');
     this.load.image('effect_landing_02', 'assets/images/effects/ingame/effect_landing_cloud_02.png');
     this.load.image('effect_landing_03', 'assets/images/effects/ingame/effect_landing_cloud_03.png');

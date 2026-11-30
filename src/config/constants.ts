@@ -82,12 +82,55 @@ export const ITEM_CONFIG = {
   TIME_BOOST_ITEM_SPAWN_MIN: 6, // 아이템 최소 스폰 간격 (패턴1 구름 기준)
   TIME_BOOST_ITEM_SPAWN_MAX: 12,// 아이템 최대 스폰 간격
   TIME_BOOST_ITEM_HOVER_Y: 86,  // 구름 상단에서 아이템 띄우는 높이 (px)
-  // 인게임 캐릭터 캡슐 아이템 (테스트: freeze 동일 간격)
-  CAPSULE_ITEM_FIRST_SPAWN: 1,  // 첫 등장 카운트 (패턴1 구름 기준, 테스트용 조기 등장)
-  CAPSULE_ITEM_SPAWN_MIN: 4,    // 최소 스폰 간격
-  CAPSULE_ITEM_SPAWN_MAX: 9,    // 최대 스폰 간격
+  // 인게임 캐릭터 캡슐 아이템 (밸런스 미확정, 출시 전 조정 필요)
+  CAPSULE_ITEM_FIRST_SPAWN: 5,  // 첫 등장 카운트 (패턴1 구름 기준)
+  CAPSULE_ITEM_SPAWN_MIN: 8,    // 최소 스폰 간격
+  CAPSULE_ITEM_SPAWN_MAX: 15,   // 최대 스폰 간격
   CAPSULE_ITEM_HOVER_Y: 88,     // 구름 상단에서 아이템 띄우는 높이 (px)
   CAPSULE_ITEM_DUPLICATE_COINS: 30, // 중복 획득 시 지급 코인 (밸런스 미확정)
+} as const;
+
+// 캐릭터 캡슐 Fly-to-HUD 연출 설정
+export const CAPSULE_FLY_CONFIG = {
+  // Phase 1 — 획득 강조
+  ACQUIRE_DURATION_MS:          150,  // 캡슐 확대 + 부상 시간
+  ACQUIRE_SCALE:                1.3,  // 확대 배율 (인게임 표시 크기 기준 1.0)
+  ACQUIRE_LIFT_Y:               40,   // 부상 거리 (px)
+  ACQUIRE_BURST_DURATION_MS:    300,  // 버스트 이펙트 지속 시간
+  ACQUIRE_BURST_START_SCALE:    0.5,  // 버스트 시작 크기
+  ACQUIRE_BURST_END_SCALE:      1.5,  // 버스트 종료 크기
+
+  // Phase 2 — 이동
+  FLY_DURATION_MS:              550,  // HUD 이동 시간
+  FLY_CURVE_OFFSET:             160,  // Bezier 곡선 제어점 오프셋
+  FLY_START_SCALE:              1.3,  // 출발 시 캡슐 크기 배율
+  FLY_END_SCALE:                0.35, // 도착 시 캡슐 크기 배율
+  FLY_ROTATION_DEG:             30,   // 이동 중 최대 회전 각도
+
+  // Phase 3 — Sparkle 파티클
+  SPARKLE_EMIT_INTERVAL_MS:     30,   // 생성 주기
+  SPARKLE_LIFESPAN_MS:          350,  // 파티클 수명
+  SPARKLE_SCALE_MIN:            0.12, // 최소 크기
+  SPARKLE_SCALE_MAX:            0.25, // 최대 크기
+  SPARKLE_SPREAD:               22,   // 퍼짐 반경 (px)
+
+  // Phase 3 — Glow 잔상
+  GLOW_ALPHA:                   0.65, // Glow 불투명도
+  GLOW_SCALE_RATIO:             1.5,  // 캡슐 크기 대비 Glow 크기
+  GLOW_TRAIL_INTERVAL_MS:       45,   // 잔상 생성 주기
+  GLOW_TRAIL_LIFESPAN_MS:       250,  // 잔상 수명
+
+  // Phase 4 — 도착 연출
+  ABSORB_DURATION_MS:           80,   // 캡슐 흡수 시간
+  ARRIVAL_RING_DURATION_MS:     300,  // 충격파 지속 시간
+  ARRIVAL_RING_START_SCALE:     0.3,  // 충격파 시작 크기
+  ARRIVAL_RING_END_SCALE:       1.4,  // 충격파 종료 크기
+  ARRIVAL_SPARKLE_COUNT:        10,   // 도착 버스트 파티클 수
+  ARRIVAL_SPARKLE_LIFESPAN_MS:  300,  // 도착 파티클 수명
+  ARRIVAL_SPARKLE_SPREAD:       90,   // 도착 파티클 퍼짐 반경
+  HUD_BOUNCE_DURATION_MS:       250,  // HUD 아이콘 바운스 총 시간
+  HUD_BOUNCE_MAX_SCALE:         1.15, // 바운스 최대 배율
+  HUD_BOUNCE_MIN_SCALE:         0.95, // 바운스 최소 배율
 } as const;
 
 // 동적 구름 스폰 / 디스폰 설정

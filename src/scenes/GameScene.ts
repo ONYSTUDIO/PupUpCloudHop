@@ -13,6 +13,7 @@ import { ShieldSystem } from '@systems/ShieldSystem';
 import { MagnetSystem } from '@systems/MagnetSystem';
 import { IceItemSystem } from '@systems/IceItemSystem';
 import { CharacterCapsuleItemSystem } from '@systems/CharacterCapsuleItemSystem';
+import { FlyToHudSystem } from '@systems/FlyToHudSystem';
 import { CloudFreezeSystem } from '@systems/CloudFreezeSystem';
 import { TimeSlowItemSystem } from '@systems/TimeSlowItemSystem';
 import { TimeSlowSystem } from '@systems/TimeSlowSystem';
@@ -62,6 +63,8 @@ export class GameScene extends Phaser.Scene {
   private iceItemSystem!: IceItemSystem;
   private cloudFreezeSystem!: CloudFreezeSystem;
   private characterCapsuleItemSystem!: CharacterCapsuleItemSystem;
+  private flyToHudSystem!: FlyToHudSystem;
+  private myPetIconContainer?: Phaser.GameObjects.Container;
   private timeSlowItemSystem!: TimeSlowItemSystem;
   private timeSlowSystem!: TimeSlowSystem;
   private timeBoostItemSystem!: TimeBoostItemSystem;
@@ -227,6 +230,7 @@ export class GameScene extends Phaser.Scene {
     this.iceItemSystem = new IceItemSystem(this, itemRateMultiplier);
     this.cloudFreezeSystem = new CloudFreezeSystem(this);
     this.characterCapsuleItemSystem = new CharacterCapsuleItemSystem(this);
+    this.flyToHudSystem = new FlyToHudSystem(this);
     this.timeSlowItemSystem = new TimeSlowItemSystem(this, itemRateMultiplier);
     this.timeSlowSystem = new TimeSlowSystem(this);
     this.timeBoostItemSystem = new TimeBoostItemSystem(this, itemRateMultiplier);
@@ -752,6 +756,7 @@ export class GameScene extends Phaser.Scene {
 
     const container = this.add.container(0, 0);
     container.setSize(size, size).setInteractive({ useHandCursor: true });
+    this.myPetIconContainer = container; // Fly-to-HUD Bounce 연출용 참조 저장
 
     const bg = this.add.graphics();
     bg.fillStyle(0xffffff, 0.88);
@@ -1497,9 +1502,18 @@ export class GameScene extends Phaser.Scene {
       this.scoreHud.showSlowTimer(this.timeSlowSystem.timer);
     }
 
-    // 캐릭터 캡슐 수집 — 캐릭터 획득 (중복 시 코인 지급)
-    if (this.characterCapsuleItemSystem.checkLanding(cloud)) {
-      this.showCapsuleCollectedText();
+    // 캐릭터 캡슐 수집 — Fly-to-HUD 연출 실행 (실제 보상 처리는 추후 연동)
+    const capsulePos = this.characterCapsuleItemSystem.checkLanding(cloud);
+    if (capsulePos) {
+      const { x: hudX, y: hudY } = this.getMyPetIconScreenPos();
+      this.flyToHudSystem.playCapsuleFly(
+        capsulePos.worldX,
+        capsulePos.worldY,
+        this.cameras.main,
+        hudX,
+        hudY,
+        this.myPetIconContainer,
+      );
     }
 
     // 타임부스트 아이템 수집 — 마지막 획득 우선: 슬로우 중이면 슬로우 종료
@@ -2363,44 +2377,13 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  // ─── 캐릭터 캡슐 획득 팡파레 (테스트용) ───────────────────
-  private showCapsuleCollectedText(): void {
-    const cx = BASE_WIDTH / 2;
-    const cy = BASE_HEIGHT * 0.38;
-
-    const label = this.add
-      .text(cx, cy, '🐾 캐릭터 획득!', {
-        fontSize: '60px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-        stroke: '#884400',
-        strokeThickness: 7,
-        backgroundColor: '#ff990088',
-        padding: { x: 36, y: 18 },
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0)
-      .setDepth(DEPTH.HUD + 2)
-      .setAlpha(0);
-
-    this.tweens.add({
-      targets: label,
-      alpha: 1,
-      duration: 280,
-      ease: 'Sine.easeOut',
-      onComplete: () => {
-        this.time.delayedCall(1200, () => {
-          this.tweens.add({
-            targets: label,
-            alpha: 0,
-            y: cy - 60,
-            duration: 500,
-            ease: 'Sine.easeIn',
-            onComplete: () => label.destroy(),
-          });
-        });
-      },
-    });
+  // ─── Fly-to-HUD 목표 좌표 계산 ───────────────────────────
+  private getMyPetIconScreenPos(): { x: number; y: number } {
+    // MetaIconPanel 우측 컨테이너 기준: 첫 번째 아이콘(마이펫)의 중심 스크린 좌표
+    return {
+      x: BASE_WIDTH - UI_LAYOUT.meta.right - UI_LAYOUT.meta.iconSize / 2,
+      y: UI_LAYOUT.meta.top,
+    };
   }
 
   // ─── 씬 정리 ───────────────────────────────────────────
@@ -2478,6 +2461,7 @@ export class GameScene extends Phaser.Scene {
     this.magnetItemSystem?.clearAll();
     this.iceItemSystem?.clearAll();
     this.characterCapsuleItemSystem?.clearAll();
+    this.flyToHudSystem?.clearAll();
     this.timeSlowItemSystem?.clearAll();
     this.timeBoostItemSystem?.clearAll();
     this.shieldSystem?.clearAll();
