@@ -12,6 +12,7 @@ import { MagnetItemSystem } from '@systems/MagnetItemSystem';
 import { ShieldSystem } from '@systems/ShieldSystem';
 import { MagnetSystem } from '@systems/MagnetSystem';
 import { IceItemSystem } from '@systems/IceItemSystem';
+import { CharacterCapsuleItemSystem } from '@systems/CharacterCapsuleItemSystem';
 import { CloudFreezeSystem } from '@systems/CloudFreezeSystem';
 import { TimeSlowItemSystem } from '@systems/TimeSlowItemSystem';
 import { TimeSlowSystem } from '@systems/TimeSlowSystem';
@@ -60,6 +61,7 @@ export class GameScene extends Phaser.Scene {
   private magnetSystem!: MagnetSystem;
   private iceItemSystem!: IceItemSystem;
   private cloudFreezeSystem!: CloudFreezeSystem;
+  private characterCapsuleItemSystem!: CharacterCapsuleItemSystem;
   private timeSlowItemSystem!: TimeSlowItemSystem;
   private timeSlowSystem!: TimeSlowSystem;
   private timeBoostItemSystem!: TimeBoostItemSystem;
@@ -224,6 +226,7 @@ export class GameScene extends Phaser.Scene {
     this.magnetSystem = new MagnetSystem(this);
     this.iceItemSystem = new IceItemSystem(this, itemRateMultiplier);
     this.cloudFreezeSystem = new CloudFreezeSystem(this);
+    this.characterCapsuleItemSystem = new CharacterCapsuleItemSystem(this);
     this.timeSlowItemSystem = new TimeSlowItemSystem(this, itemRateMultiplier);
     this.timeSlowSystem = new TimeSlowSystem(this);
     this.timeBoostItemSystem = new TimeBoostItemSystem(this, itemRateMultiplier);
@@ -347,6 +350,7 @@ export class GameScene extends Phaser.Scene {
     this.iceItemSystem.update(delta, scrollY);
     this.timeSlowItemSystem.update(delta, scrollY);
     this.timeBoostItemSystem.update(delta, scrollY);
+    this.characterCapsuleItemSystem.update(delta, scrollY);
     this.shieldSystem.update(delta, this.player.x, this.player.y);
     // 자석·동결·타임슬로우·타임부스트 타이머는 실제 시간으로 카운트다운
     const wasActive = this.magnetSystem.isActive;
@@ -567,6 +571,12 @@ export class GameScene extends Phaser.Scene {
           this.iceItemSystem.attachedCloudId,
           this.timeSlowItemSystem.attachedCloudId,
         );
+        this.characterCapsuleItemSystem.onPattern1CloudSpawned(
+          cloud,
+          this.iceItemSystem.attachedCloudId,
+          this.timeSlowItemSystem.attachedCloudId,
+          this.timeBoostItemSystem.attachedCloudId,
+        );
       }
     }
 
@@ -610,6 +620,14 @@ export class GameScene extends Phaser.Scene {
           this.magnetItemSystem.attachedCloudId,
           this.iceItemSystem.attachedCloudId,
           this.timeSlowItemSystem.attachedCloudId,
+        );
+        this.characterCapsuleItemSystem.onPattern1CloudSpawned(
+          cloud,
+          this.starItemSystem.attachedCloudId,
+          this.magnetItemSystem.attachedCloudId,
+          this.iceItemSystem.attachedCloudId,
+          this.timeSlowItemSystem.attachedCloudId,
+          this.timeBoostItemSystem.attachedCloudId,
         );
       }
     }
@@ -1009,6 +1027,14 @@ export class GameScene extends Phaser.Scene {
           this.iceItemSystem.attachedCloudId,
           this.timeSlowItemSystem.attachedCloudId,
         );
+        this.characterCapsuleItemSystem.onPattern1CloudSpawned(
+          cloud,
+          this.starItemSystem.attachedCloudId,
+          this.magnetItemSystem.attachedCloudId,
+          this.iceItemSystem.attachedCloudId,
+          this.timeSlowItemSystem.attachedCloudId,
+          this.timeBoostItemSystem.attachedCloudId,
+        );
       }
       spawnsThisFrame++;
     }
@@ -1022,6 +1048,7 @@ export class GameScene extends Phaser.Scene {
       this.iceItemSystem.onCloudRemoved(cloud);
       this.timeSlowItemSystem.onCloudRemoved(cloud);
       this.timeBoostItemSystem.onCloudRemoved(cloud);
+      this.characterCapsuleItemSystem.onCloudRemoved(cloud);
       this.movementSystem.unregister(cloud);
       cloud.destroy();
     }
@@ -1393,6 +1420,11 @@ export class GameScene extends Phaser.Scene {
       }
       this.timeSlowSystem.activate();
       this.scoreHud.showSlowTimer(this.timeSlowSystem.timer);
+    }
+
+    // 캐릭터 캡슐 수집 — 캐릭터 획득 (중복 시 코인 지급)
+    if (this.characterCapsuleItemSystem.checkLanding(cloud)) {
+      this.showCapsuleCollectedText();
     }
 
     // 타임부스트 아이템 수집 — 마지막 획득 우선: 슬로우 중이면 슬로우 종료
@@ -2256,6 +2288,46 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  // ─── 캐릭터 캡슐 획득 팡파레 (테스트용) ───────────────────
+  private showCapsuleCollectedText(): void {
+    const cx = BASE_WIDTH / 2;
+    const cy = BASE_HEIGHT * 0.38;
+
+    const label = this.add
+      .text(cx, cy, '🐾 캐릭터 획득!', {
+        fontSize: '60px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        stroke: '#884400',
+        strokeThickness: 7,
+        backgroundColor: '#ff990088',
+        padding: { x: 36, y: 18 },
+      })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.HUD + 2)
+      .setAlpha(0);
+
+    this.tweens.add({
+      targets: label,
+      alpha: 1,
+      duration: 280,
+      ease: 'Sine.easeOut',
+      onComplete: () => {
+        this.time.delayedCall(1200, () => {
+          this.tweens.add({
+            targets: label,
+            alpha: 0,
+            y: cy - 60,
+            duration: 500,
+            ease: 'Sine.easeIn',
+            onComplete: () => label.destroy(),
+          });
+        });
+      },
+    });
+  }
+
   // ─── 씬 정리 ───────────────────────────────────────────
 
   // ─── 장애물 첫 등장 경고 UI ─────────────────────────────
@@ -2330,6 +2402,7 @@ export class GameScene extends Phaser.Scene {
     this.starItemSystem?.clearAll();
     this.magnetItemSystem?.clearAll();
     this.iceItemSystem?.clearAll();
+    this.characterCapsuleItemSystem?.clearAll();
     this.timeSlowItemSystem?.clearAll();
     this.timeBoostItemSystem?.clearAll();
     this.shieldSystem?.clearAll();

@@ -82,6 +82,12 @@ export const ITEM_CONFIG = {
   TIME_BOOST_ITEM_SPAWN_MIN: 6, // 아이템 최소 스폰 간격 (패턴1 구름 기준)
   TIME_BOOST_ITEM_SPAWN_MAX: 12,// 아이템 최대 스폰 간격
   TIME_BOOST_ITEM_HOVER_Y: 86,  // 구름 상단에서 아이템 띄우는 높이 (px)
+  // 인게임 캐릭터 캡슐 아이템 (테스트: freeze 동일 간격)
+  CAPSULE_ITEM_FIRST_SPAWN: 1,  // 첫 등장 카운트 (패턴1 구름 기준, 테스트용 조기 등장)
+  CAPSULE_ITEM_SPAWN_MIN: 4,    // 최소 스폰 간격
+  CAPSULE_ITEM_SPAWN_MAX: 9,    // 최대 스폰 간격
+  CAPSULE_ITEM_HOVER_Y: 88,     // 구름 상단에서 아이템 띄우는 높이 (px)
+  CAPSULE_ITEM_DUPLICATE_COINS: 30, // 중복 획득 시 지급 코인 (밸런스 미확정)
 } as const;
 
 // 동적 구름 스폰 / 디스폰 설정

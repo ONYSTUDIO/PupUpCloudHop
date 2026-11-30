@@ -50,11 +50,12 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('lightning_impact_03', 'assets/images/hazard/lightning/lightning_impact_03.png');
     this.load.image('lightning_warning_icon', 'assets/images/hazard/lightning/lightning_warning_icon.png');
 
-    this.load.image('item_rocket',      'assets/images/items/item_rocket.png');
-    this.load.image('item_magnet',      'assets/images/items/item_magnet.png');
-    this.load.image('item_freeze',      'assets/images/items/item_freeze.png');
-    this.load.image('item_time_slow',   'assets/images/items/item_time_slow.png');
-    this.load.image('item_time_boost',  'assets/images/items/item_time_boost.png');
+    this.load.image('item_rocket',             'assets/images/items/item_rocket.png');
+    this.load.image('item_magnet',             'assets/images/items/item_magnet.png');
+    this.load.image('item_freeze',             'assets/images/items/item_freeze.png');
+    this.load.image('item_time_slow',          'assets/images/items/item_time_slow.png');
+    this.load.image('item_time_boost',         'assets/images/items/item_time_boost.png');
+    this.load.image('item_character_capsule',  'assets/images/items/item_character_capsule.png');
 
     this.load.image('effect_landing_01', 'assets/images/effects/ingame/effect_landing_cloud_01.png');
     this.load.image('effect_landing_02', 'assets/images/effects/ingame/effect_landing_cloud_02.png');
