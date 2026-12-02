@@ -37,6 +37,7 @@ export const DEPTH = {
   PLAYER:        10,
   EFFECT:        20,  // 파티클·이펙트
   BOSS:          50,  // 고양이 보스 — 플레이어(10) 위, HUD(100) 아래
+  BOSS_CLOUD:    51,  // 보스 위 구름 오버레이 — 보스(50) 위, 패널(98) 아래
   HUD:          100,  // 모든 UI 오버레이 (HUD, 메타 아이콘, 버튼 패널)
   POPUP:        200,  // 팝업·모달
 } as const;

@@ -21,7 +21,8 @@ export class BossCatSystem {
   private scene: Phaser.Scene;
   private state: BossCatState = BossCatState.IDLE;
 
-  private bossImage: Phaser.GameObjects.Image | null = null;
+  private bossImage:  Phaser.GameObjects.Image | null = null;
+  private cloudImage: Phaser.GameObjects.Image | null = null;
   private enterTween: Phaser.Tweens.Tween | null = null;
   private exitTween:  Phaser.Tweens.Tween | null = null;
   private bobTween:   Phaser.Tweens.Tween | null = null;
@@ -229,6 +230,8 @@ export class BossCatSystem {
   private createBossImage(): void {
     this.bossImage?.destroy();
     this.bossImage = null;
+    this.cloudImage?.destroy();
+    this.cloudImage = null;
 
     this.bossImage = this.scene.add.image(BASE_WIDTH / 2, 0, 'boss_cat_01')
       .setOrigin(0.5, 1)   // 기준점: 하단 중앙
@@ -244,8 +247,21 @@ export class BossCatSystem {
     this.bossImage.setDisplaySize(this.displayWidth, this.displayHeight);
 
     // origin(0.5, 1) 기준: Y = 이미지 하단 위치
-    this.targetScreenY = BASE_HEIGHT;                      // 화면 하단에 맞춤
+    this.targetScreenY = BASE_HEIGHT - 100;                 // 양수 → 위로 이동
     this.offscreenY    = BASE_HEIGHT + this.displayHeight; // 화면 아래 완전히 숨김
+
+    // 보스 위를 덮는 구름 오버레이 (화면 고정, 보스보다 위 / 하단 UI보다 아래)
+    if (this.scene.textures.exists('boss_cat_cloud')) {
+      const cloudSrc = this.scene.textures.get('boss_cat_cloud').getSourceImage() as HTMLImageElement;
+      const cloudScale = 1.8;    // ← 가로·세로 동일 배율
+      const cloudOffsetY = 80;   // ← 양수 → 아래로 이동 (일부 화면 밖으로)
+      const cloudBaseH = cloudSrc.width > 0 ? Math.round(BASE_WIDTH * cloudSrc.height / cloudSrc.width) : 200;
+      this.cloudImage = this.scene.add.image(BASE_WIDTH / 2, BASE_HEIGHT + cloudOffsetY, 'boss_cat_cloud')
+        .setOrigin(0.5, 1)
+        .setDisplaySize(Math.round(BASE_WIDTH * cloudScale), Math.round(cloudBaseH * cloudScale))
+        .setScrollFactor(0)
+        .setDepth(DEPTH.BOSS_CLOUD);
+    }
   }
 
   // ─── 정리 ────────────────────────────────────────────────────
@@ -271,5 +287,7 @@ export class BossCatSystem {
 
     this.bossImage?.destroy();
     this.bossImage = null;
+    this.cloudImage?.destroy();
+    this.cloudImage = null;
   }
 }
