@@ -25,6 +25,7 @@ export class MainScene extends Phaser.Scene {
     startWithMagnet: false,
     showGuideLines: false,
     landingShake: false,
+    bossMode: false,
   };
   private cheatPopup: CheatPopup | null = null;
   private missionPopup: MissionPopup | null = null;
@@ -608,6 +609,7 @@ export class MainScene extends Phaser.Scene {
           startWithMagnet: this.cheatSettings.startWithMagnet,
           showGuideLines: this.cheatSettings.showGuideLines,
           landingShake: this.cheatSettings.landingShake,
+          bossMode: this.cheatSettings.bossMode,
         });
       })
       .on('pointerover', () => startBg.setAlpha(0.8))

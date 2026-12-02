@@ -171,7 +171,7 @@ export class GameScene extends Phaser.Scene {
     super({ key: SCENE_KEYS.GAME });
   }
 
-  create(data?: { pattern?: JumpPatternType; startWithShield?: boolean; startWithMagnet?: boolean; showGuideLines?: boolean }): void {
+  create(data?: { pattern?: JumpPatternType; startWithShield?: boolean; startWithMagnet?: boolean; showGuideLines?: boolean; bossMode?: boolean }): void {
     this.jumpPattern = data?.pattern ?? JumpPatternType.PATTERN_3;
     this.isGameOver = false;
     this.isDangerSlow = false;
@@ -321,8 +321,8 @@ export class GameScene extends Phaser.Scene {
 
     if (DEBUG_SHOW_UI_BOUNDS) this.drawDebugUiBounds();
 
-    // DEV: 인게임 진입 3초 후 보스 자동 발동 (연출 확인용)
-    if (import.meta.env.DEV && BOSS_CAT.ENABLED) {
+    // 테스트 팝업에서 보스 모드 ON 시 3초 후 보스 발동
+    if (data?.bossMode && BOSS_CAT.ENABLED) {
       this.time.delayedCall(3000, () => { this.bossCatSystem.trigger(); });
     }
 
