@@ -4,7 +4,10 @@ import { DEPTH } from '@config/constants';
 export type CorgiDirection = 'left' | 'right';
 export type CorgiState     = 'idle' | 'jumping' | 'idle-anim' | 'shock' | 'gameover' | 'gameover-fly' | 'fly-anim';
 
+// idle_1/idle_2 캔버스(887px) 기준 표시 크기
 const DISPLAY_SIZE       = 200;
+// 나머지 이미지(1254px 캔버스)를 idle 기준과 동일한 시각 크기로 맞춤
+const DISPLAY_SIZE_LARGE = Math.round(DISPLAY_SIZE * 1254 / 887); // ≈ 283
 const ANIM_FRAME_MS      = 500; // 프레임 전환 간격 (ms)
 
 const IDLE_ANIM_FRAMES: ['corgi_idle_1', 'corgi_idle_2'] = ['corgi_idle_1', 'corgi_idle_2'];
@@ -52,7 +55,7 @@ export class Player {
     this.sprite = scene.add.image(x, y, getTextureKey('idle', this._direction));
     this.sprite.setDepth(DEPTH.PLAYER);
     this.sprite.setOrigin(0.5, 0.5);
-    this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+    this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
   /** 매 프레임 호출 — idle-anim / shock 상태일 때 프레임을 전환한다. */
@@ -63,7 +66,7 @@ export class Player {
         this._animTimer -= ANIM_FRAME_MS;
         this._animFrame = this._animFrame === 0 ? 1 : 0;
         this.sprite.setTexture(IDLE_ANIM_FRAMES[this._animFrame]);
-        this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+        this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE); // idle: 887px 캔버스
       }
     } else if (this._state === 'gameover-fly' || this._state === 'fly-anim') {
       this.sprite.angle += GAMEOVER_FLY_ROT_SPEED * delta;
@@ -76,10 +79,10 @@ export class Player {
           // 애니메이션 완료 → idle 복귀
           this._state = 'idle';
           this.sprite.setTexture(getTextureKey('idle', this._direction));
-          this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+          this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
         } else {
           this.sprite.setTexture(SHOCK_FRAMES[this._shockFrameIdx % 2]!);
-          this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+          this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
         }
       }
     }
@@ -102,7 +105,7 @@ export class Player {
     this._animTimer = 0;
     this.sprite.angle = 0; // fly-anim에서 복귀 시 회전 초기화
     this.sprite.setTexture(getTextureKey('idle', dir));
-    this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+    this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
   /** 점프 시작 — 방향을 확정하고 점프 이미지로 전환한다. 충격/게임오버 연출 중이면 무시한다. */
@@ -112,7 +115,7 @@ export class Player {
     this._state = 'jumping';
     this._animTimer = 0;
     this.sprite.setTexture(getTextureKey('jumping', dir));
-    this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+    this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
   /** idle-anim 시작 — 이미 애니메이션 중이거나 충격/게임오버 연출 중이면 무시한다. */
@@ -122,14 +125,14 @@ export class Player {
     this._animTimer = 0;
     this._animFrame = 0;
     this.sprite.setTexture(IDLE_ANIM_FRAMES[0]);
-    this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+    this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE); // idle: 887px 캔버스
   }
 
   /** 게임오버 이미지로 전환 — 이후 상태 변경 불가 */
   playGameOver(): void {
     this._state = 'gameover';
     this.sprite.setTexture('corgi_gameover');
-    this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+    this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
   /** 카메라 줌인 비행 연출: fly 이미지 + 연속 회전. 착지 성공 시 setIdleDirection()으로 복귀 가능. */
@@ -138,7 +141,7 @@ export class Player {
     this._state = 'fly-anim';
     this.sprite.angle = 0;
     this.sprite.setTexture('corgi_gameover_fly');
-    this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+    this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
   /** 낙사·풍선 튕김 게임오버: fly 이미지로 전환 + 연속 회전 — 이후 상태 변경 불가 */
@@ -146,7 +149,7 @@ export class Player {
     this._state = 'gameover-fly';
     this.sprite.angle = 0;
     this.sprite.setTexture('corgi_gameover_fly');
-    this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+    this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
   /** 충격 애니메이션 시작 (shock_01→02→01→02, 각 200ms, 총 800ms 후 idle 복귀) */
@@ -155,7 +158,7 @@ export class Player {
     this._animTimer     = 0;
     this._shockFrameIdx = 0;
     this.sprite.setTexture(SHOCK_FRAMES[0]);
-    this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE);
+    this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
   get direction(): CorgiDirection { return this._direction; }
