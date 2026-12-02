@@ -72,7 +72,7 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('jump_arrow_time_slow', 'assets/images/ui/ingame/jump_arrow_time_slow.png');
     this.load.image('jump_arrow_time_boost','assets/images/ui/ingame/jump_arrow_time_boost.png');
 
-    this.load.image('ui_action_panel_wood',    'assets/images/ui/ingame/ui_action_panel_wood.png');
+    this.load.image('ui_action_panel',    'assets/images/ui/ingame/ui_action_panel.png');
     this.load.image('ui_button_jump_idle',     'assets/images/ui/ingame/ui_button_jump_idle.png');
     this.load.image('ui_button_jump_pressed',  'assets/images/ui/ingame/ui_button_jump_pressed.png');
 
