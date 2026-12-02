@@ -19,6 +19,7 @@ import { TimeSlowItemSystem } from '@systems/TimeSlowItemSystem';
 import { TimeSlowSystem } from '@systems/TimeSlowSystem';
 import { TimeBoostItemSystem } from '@systems/TimeBoostItemSystem';
 import { TimeBoostSystem } from '@systems/TimeBoostSystem';
+import { BossCatSystem } from '@systems/BossCatSystem';
 import { AudioManager } from '@managers/AudioManager';
 import { InputManager } from '@managers/InputManager';
 import { SaveManager } from '@managers/SaveManager';
@@ -31,7 +32,7 @@ import { DirectionWheel } from '@ui/DirectionWheel';
 import { ActionPanel } from '@ui/ActionPanel';
 import { MetaIconPanel } from '@ui/MetaIconPanel';
 import { JumpPatternType } from '@game-types/game';
-import { SCENE_KEYS, DEPTH, EVENTS, buildInitialLayout, ITEM_CONFIG, UPGRADE_CONFIG, BG_CLOUD_BIG_SPEED_X, BG_CLOUD_SMALL_SPEED_X, LANDING_EFFECT_CONFIG } from '@config/constants';
+import { SCENE_KEYS, DEPTH, EVENTS, buildInitialLayout, ITEM_CONFIG, UPGRADE_CONFIG, BG_CLOUD_BIG_SPEED_X, BG_CLOUD_SMALL_SPEED_X, LANDING_EFFECT_CONFIG, BOSS_CAT } from '@config/constants';
 import { BASE_WIDTH, BASE_HEIGHT } from '@config/gameConfig';
 import { GAMEPLAY } from '@config/gameplayConfig';
 import { UI_LAYOUT } from '@config/uiLayout';
@@ -69,6 +70,13 @@ export class GameScene extends Phaser.Scene {
   private timeSlowSystem!: TimeSlowSystem;
   private timeBoostItemSystem!: TimeBoostItemSystem;
   private timeBoostSystem!: TimeBoostSystem;
+  private bossCatSystem!: BossCatSystem;
+
+  // 보스 스크롤: 이번 프레임에 카메라를 위로 움직일 양(px)
+  private bossCatScrollThisFrame: number = 0;
+
+  // DEV 전용 — 보스 등장 테스트 버튼
+  private _devBossBtn: Phaser.GameObjects.Text | null = null;
 
   // 매니저 / UI
   private audioManager!: AudioManager;
@@ -235,6 +243,8 @@ export class GameScene extends Phaser.Scene {
     this.timeSlowSystem = new TimeSlowSystem(this);
     this.timeBoostItemSystem = new TimeBoostItemSystem(this, itemRateMultiplier);
     this.timeBoostSystem = new TimeBoostSystem(this);
+    this.bossCatSystem = new BossCatSystem(this);
+    this.bossCatScrollThisFrame = 0;
     this.topHud = new TopHud(
       this,
       this.saveManager.getCoins(),
@@ -271,6 +281,17 @@ export class GameScene extends Phaser.Scene {
         padding: { x: 6, y: 3 },
       }).setScrollFactor(0).setDepth(DEPTH.POPUP + 1);
       this.updateDevDiffDisplay();
+
+      // DEV: 보스 등장 테스트 버튼 (인게임 중 모바일에서도 탭으로 등장 가능)
+      if (BOSS_CAT.ENABLED) {
+        this._devBossBtn = this.add.text(BASE_WIDTH - 12, BASE_HEIGHT - 60, 'BOSS', {
+          fontSize: '30px', fontStyle: 'bold', color: '#ff4444',
+          backgroundColor: '#000000aa',
+          padding: { x: 12, y: 4 },
+        }).setOrigin(1, 1).setScrollFactor(0).setDepth(DEPTH.POPUP + 1)
+          .setInteractive({ useHandCursor: true })
+          .on('pointerdown', () => { this.bossCatSystem.trigger(); });
+      }
     }
 
     // 치트 설정 또는 시작 방어막 업그레이드 적용
@@ -297,6 +318,11 @@ export class GameScene extends Phaser.Scene {
     this.rocketTrailGraphics = this.add.graphics().setDepth(DEPTH.PLAYER - 1);
 
     if (DEBUG_SHOW_UI_BOUNDS) this.drawDebugUiBounds();
+
+    // DEV: 인게임 진입 3초 후 보스 자동 발동 (연출 확인용)
+    if (import.meta.env.DEV && BOSS_CAT.ENABLED) {
+      this.time.delayedCall(3000, () => { this.bossCatSystem.trigger(); });
+    }
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
   }
@@ -337,7 +363,10 @@ export class GameScene extends Phaser.Scene {
     const scrollY = this.cameras.main.scrollY;
 
     // 마지막 획득 아이템 우선: boost > slow > 기본
-    const wheelDelta = this.timeBoostSystem?.isActive
+    // 보스 활성 중에는 boost와 동일한 배율 적용 (중복 배율 없음)
+    const isSpeedBoosted = (this.timeBoostSystem?.isActive ?? false) ||
+                           (this.bossCatSystem?.isArrowBoostActive ?? false);
+    const wheelDelta = isSpeedBoosted
       ? delta * ITEM_CONFIG.TIME_BOOST_FACTOR
       : this.timeSlowSystem?.isActive
         ? delta * ITEM_CONFIG.TIME_SLOW_FACTOR
@@ -386,6 +415,9 @@ export class GameScene extends Phaser.Scene {
     } else if (wasBoostActive) {
       this.scoreHud.hideBoostTimer();
     }
+
+    // 보스 고양이 시스템 — 반환값은 updateCamera()에서 카메라 추가 스크롤에 사용
+    this.bossCatScrollThisFrame = this.bossCatSystem.update(delta);
 
     // ── 로켓 모드 분기 ──────────────────────────────────────
     if (this.isRocketMode) {
@@ -1266,11 +1298,19 @@ export class GameScene extends Phaser.Scene {
 
   private updateCamera(): void {
     if (this.isDangerSlow) return;
-    const targetScrollY = this.player.y - BASE_HEIGHT * GAMEPLAY.CAMERA_FOLLOW_THRESHOLD;
+    const targetScrollY  = this.player.y - BASE_HEIGHT * GAMEPLAY.CAMERA_FOLLOW_THRESHOLD;
     const currentScrollY = this.cameras.main.scrollY;
+
+    let nextScrollY = currentScrollY;
     if (targetScrollY < currentScrollY) {
-      const next = Phaser.Math.Linear(currentScrollY, targetScrollY, GAMEPLAY.CAMERA_LERP);
-      this.cameras.main.setScroll(0, next);
+      nextScrollY = Phaser.Math.Linear(currentScrollY, targetScrollY, GAMEPLAY.CAMERA_LERP);
+    }
+
+    // 보스 활성 중 추가 위쪽 스크롤 (카메라가 위로 이동 → 화면 위 방향으로 스크롤)
+    nextScrollY -= this.bossCatScrollThisFrame;
+
+    if (nextScrollY !== currentScrollY) {
+      this.cameras.main.setScroll(0, nextScrollY);
     }
   }
 
@@ -1330,10 +1370,12 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    const isMagnet = this.magnetSystem?.isActive   ?? false;
-    const isFreeze = this.cloudFreezeSystem?.isActive ?? false;
-    const isSlow   = this.timeSlowSystem?.isActive  ?? false;
-    const isBoost  = this.timeBoostSystem?.isActive ?? false;
+    const isMagnet = this.magnetSystem?.isActive       ?? false;
+    const isFreeze = this.cloudFreezeSystem?.isActive  ?? false;
+    const isSlow   = this.timeSlowSystem?.isActive     ?? false;
+    // 보스 활성 중에는 Time Boost와 동일한 화살표 색상 적용
+    const isBoost  = (this.timeBoostSystem?.isActive   ?? false) ||
+                     (this.bossCatSystem?.isArrowBoostActive ?? false);
 
     let textureKey = 'jump_arrow';
     if (isMagnet)      textureKey = 'jump_arrow_magnet';
@@ -2464,6 +2506,9 @@ export class GameScene extends Phaser.Scene {
     this.flyToHudSystem?.clearAll();
     this.timeSlowItemSystem?.clearAll();
     this.timeBoostItemSystem?.clearAll();
+    this.bossCatSystem?.clearAll();
+    this._devBossBtn?.destroy();
+    this._devBossBtn = null;
     this.shieldSystem?.clearAll();
     this.magnetSystem?.clearAll();
     this.cloudFreezeSystem?.clearAll(this.clouds ?? []);

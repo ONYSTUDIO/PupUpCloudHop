@@ -71,6 +71,10 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('jump_arrow_freeze',    'assets/images/ui/ingame/jump_arrow_freeze.png');
     this.load.image('jump_arrow_time_slow', 'assets/images/ui/ingame/jump_arrow_time_slow.png');
     this.load.image('jump_arrow_time_boost','assets/images/ui/ingame/jump_arrow_time_boost.png');
+
+    this.load.image('boss_cat_01', 'assets/images/obstacles/boss/boss_cat_bite_01.png');
+    this.load.image('boss_cat_02', 'assets/images/obstacles/boss/boss_cat_bite_02.png');
+    this.load.image('boss_cat_03', 'assets/images/obstacles/boss/boss_cat_bite_03.png');
   }
 
   async create(): Promise<void> {

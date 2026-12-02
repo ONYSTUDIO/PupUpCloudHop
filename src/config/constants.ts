@@ -36,6 +36,7 @@ export const DEPTH = {
   ITEM:           7,
   PLAYER:        10,
   EFFECT:        20,  // 파티클·이펙트
+  BOSS:          50,  // 고양이 보스 — 플레이어(10) 위, HUD(100) 아래
   HUD:          100,  // 모든 UI 오버레이 (HUD, 메타 아이콘, 버튼 패널)
   POPUP:        200,  // 팝업·모달
 } as const;
@@ -131,6 +132,34 @@ export const CAPSULE_FLY_CONFIG = {
   HUD_BOUNCE_DURATION_MS:       250,  // HUD 아이콘 바운스 총 시간
   HUD_BOUNCE_MAX_SCALE:         1.15, // 바운스 최대 배율
   HUD_BOUNCE_MIN_SCALE:         0.95, // 바운스 최소 배율
+} as const;
+
+// ─── 고양이 보스 디버프 연출 설정 ──────────────────────────────────────────────
+export const BOSS_CAT = {
+  ENABLED: true,
+
+  // 보스 이미지 크기 (가로: 화면 너비 비율, 세로: 비율 유지)
+  WIDTH_RATIO: 1.2,
+  VISIBLE_HEIGHT_RATIO: 0.4,  // 참고용 — 실제 높이는 WIDTH_RATIO × 이미지 비율로 결정
+
+  // 등장·퇴장 이동 시간 (ms)
+  ENTER_DURATION_MS: 700,
+  EXIT_DURATION_MS:  700,
+
+  // 입 애니메이션 프레임 간격 (ms) — 02 ↔ 03 교번
+  BITE_FRAME_DURATION_MS: 180,
+
+  // 보스 활성 지속 시간 (ms) — 등장 완료 ~ 퇴장 시작
+  ACTIVE_DURATION_MS: 5000,
+
+  // 배경·구름섬 추가 상승 속도 및 가감속 (1080×1920 논리 좌표 기준)
+  SCROLL_SPEED_PX_PER_SEC:   80,
+  SCROLL_ACCEL_DURATION_MS: 300,
+  SCROLL_DECEL_DURATION_MS: 300,
+
+  // Active 상태 위아래 진동 (bob)
+  BOB_AMPLITUDE_PX:  40,  // 위아래 진폭 (px)
+  BOB_DURATION_MS:  600,  // 반 주기 (ms) — 전체 왕복 = 2 × 이 값
 } as const;
 
 // 동적 구름 스폰 / 디스폰 설정
