@@ -101,6 +101,8 @@ export class GameScene extends Phaser.Scene {
   // 그래픽
   private chargeIndicator!: Phaser.GameObjects.Graphics;
   private jumpButtonGraphics!: Phaser.GameObjects.Graphics;
+  private jumpButtonImage: Phaser.GameObjects.Image | null = null;
+  private jumpButtonDisplaySize: number = 0;
   private directionArrow!: Phaser.GameObjects.Image;
   private rocketTrailGraphics!: Phaser.GameObjects.Graphics;
 
@@ -978,7 +980,10 @@ export class GameScene extends Phaser.Scene {
   private setupBottomControls(): void {
     // ── 액션 패널 배경 ───────────────────────────────────────
     this.actionPanel = new ActionPanel(this);
-    const btnCY = this.actionPanel.centerY; // 버튼 컨트롤 수직 중심
+    // ActionPanel의 panelOffsetY(120)와 동일한 값으로 버튼도 같이 내림
+    const panelOffsetY = 120;
+    const panelDisplayH = Math.round(BASE_WIDTH * (724 / 2172) * 1.5);
+    const btnCY = BASE_HEIGHT + panelOffsetY - Math.round(panelDisplayH / 2);
 
     // ── 패턴별 버튼 배치 결정 ────────────────────────────────
     const isDragPattern = this.jumpPattern === JumpPatternType.PATTERN_1 ||
@@ -1026,18 +1031,43 @@ export class GameScene extends Phaser.Scene {
       this.directionWheel.onRelease((holdDuration) => { this.handleJump(holdDuration); });
     }
 
-    // ── JUMP 버튼 그래픽 ─────────────────────────────────────
+    // ── JUMP 버튼 ────────────────────────────────────────────
     this.jumpButtonGraphics = this.add.graphics()
       .setScrollFactor(0)
       .setDepth(DEPTH.HUD);
 
-    if (this.showJumpBtn) this.drawJumpButton(false);
+    if (this.showJumpBtn) {
+      if (this.textures.exists('ui_button_jump_idle')) {
+        const btnSize = 300;
+        this.jumpButtonDisplaySize = btnSize;
+        this.jumpButtonImage = this.add.image(
+          this.jumpBtnCX, this.jumpBtnCY, 'ui_button_jump_idle',
+        )
+          .setDisplaySize(btnSize, btnSize)
+          .setScrollFactor(0)
+          .setDepth(DEPTH.HUD);
+      } else {
+        this.drawJumpButton(false);
+      }
+    }
   }
 
   private drawJumpButton(pressed: boolean): void {
+    if (!this.showJumpBtn) return;
+
+    // 이미지 버튼: 텍스처와 스케일로 상태 표현
+    if (this.jumpButtonImage) {
+      this.jumpButtonImage.setTexture(
+        pressed ? 'ui_button_jump_pressed' : 'ui_button_jump_idle',
+      );
+      const size = this.jumpButtonDisplaySize * (pressed ? 0.92 : 1);
+      this.jumpButtonImage.setDisplaySize(size, size);
+      return;
+    }
+
+    // 폴백: Graphics 버튼
     const g = this.jumpButtonGraphics;
     g.clear();
-    if (!this.showJumpBtn) return;
 
     const alpha = pressed ? 0.55 : 0.32;
     const scale = pressed ? 0.92 : 1;
@@ -2521,5 +2551,7 @@ export class GameScene extends Phaser.Scene {
     this.directionArrow?.destroy();
     this.rocketTrailGraphics?.destroy();
     this.jumpButtonGraphics?.destroy();
+    this.jumpButtonImage?.destroy();
+    this.jumpButtonImage = null;
   }
 }
