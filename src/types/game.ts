@@ -84,6 +84,10 @@ export interface SaveData {
     itemRateLevel: number; // 0=미구매, 1=1단계, 2=2단계(MAX)
     shieldLevel: number;   // 0=미구매, 1=1단계(MAX)
   };
+
+  // ─── 캐릭터 ───────────────────────────────────────────────
+  ownedCharacterIds: string[];  // 보유한 캐릭터 ID 목록
+  selectedCharacterId: string;  // 현재 선택된 캐릭터 ID
 }
 
 export type SceneKey = 'BootScene' | 'PreloadScene' | 'TitleScene' | 'GameScene' | 'ResultScene' | 'ShopScene' | 'RouletteScene';

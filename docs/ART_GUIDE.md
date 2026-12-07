@@ -521,6 +521,70 @@ ChatGPT, Claude, 이미지 생성 AI, 외주 작업 등
 
 ---
 
+# 캐릭터 리소스 제작 규격
+
+## 폴더 구조
+
+캐릭터 ID를 기준으로 폴더를 분리하고, 각 캐릭터 내부의 파일명은 공통 규칙으로 통일한다.
+
+```
+public/assets/images/characters/
+├── corgi/
+│   ├── idle_01.png
+│   ├── idle_02.png
+│   ├── left.png
+│   ├── right.png
+│   ├── jump_left.png
+│   ├── jump_right.png
+│   ├── gameover.png
+│   ├── gameover_fly.png
+│   ├── shock_01.png
+│   ├── shock_02.png
+│   └── thumbnail.png
+├── cocker_spaniel_black/
+│   └── (동일한 파일명 규칙 적용)
+└── ... (추후 캐릭터 추가)
+```
+
+## 파일명 규칙
+
+| 파일명 | 용도 |
+|---|---|
+| `idle_01.png` | 기본 대기 프레임 1 |
+| `idle_02.png` | 기본 대기 프레임 2 |
+| `left.png` | 좌측 착지 |
+| `right.png` | 우측 착지 |
+| `jump_left.png` | 좌측 점프 |
+| `jump_right.png` | 우측 점프 |
+| `gameover.png` | 게임오버 |
+| `gameover_fly.png` | 낙사·회전 연출 |
+| `shock_01.png` | 감전 연출 프레임 1 |
+| `shock_02.png` | 감전 연출 프레임 2 |
+| `thumbnail.png` | 마이펫·상점 미리보기 |
+
+- 캐릭터 ID와 폴더명을 동일하게 사용한다.
+- 파일명에 캐릭터명을 중복하지 않는다.
+- 애니메이션 프레임 번호는 `01`, `02`와 같이 두 자리로 통일한다.
+
+## 이미지 규격
+
+| 항목 | 규격 |
+|---|---|
+| 파일 형식 | PNG (투명 배경) |
+| idle_01/02 캔버스 | 887×887px 기준 |
+| 나머지 캔버스 | 1254×1254px 기준 |
+| 착지 기준점 | 발바닥 하단 |
+| 애니메이션 기준점 | 프레임 간 위치 고정 |
+
+## 신규 캐릭터 추가 방법
+
+1. `src/config/characters.ts` 에 캐릭터 정보 등록 (`isEnabled: false` 로 시작)
+2. `public/assets/images/characters/<캐릭터ID>/` 폴더 생성
+3. 위 파일명 규칙에 맞춰 리소스 추가
+4. 필수 리소스 완성 후 `isEnabled: true` 로 변경
+
+---
+
 # AI 이미지 생성 규칙
 
 항상 아래 조건을 유지한다.

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH } from '@config/constants';
+import { CHARACTER_ASSETS, getCharacterTextureKey } from '@config/characterAssets';
 
 export type CorgiDirection = 'left' | 'right';
 export type CorgiState     = 'idle' | 'jumping' | 'idle-anim' | 'shock' | 'gameover' | 'gameover-fly' | 'fly-anim';
@@ -10,21 +11,18 @@ const DISPLAY_SIZE       = 200;
 const DISPLAY_SIZE_LARGE = Math.round(DISPLAY_SIZE * 1254 / 887); // ≈ 283
 const ANIM_FRAME_MS      = 500; // 프레임 전환 간격 (ms)
 
-const IDLE_ANIM_FRAMES: ['corgi_idle_1', 'corgi_idle_2'] = ['corgi_idle_1', 'corgi_idle_2'];
-
 // 충격 애니메이션: shock_01, shock_02 각 2회씩 교번 (200ms × 4프레임 = 800ms)
-const SHOCK_FRAMES = ['corgi_shock_01', 'corgi_shock_02'] as const;
 const SHOCK_FRAME_MS    = 200;
 const SHOCK_TOTAL_FRAMES = 4; // 01→02→01→02
 
 // gameover-fly 회전 속도 (deg/ms): 600ms 당 360도
 const GAMEOVER_FLY_ROT_SPEED = 360 / 600;
 
-function getTextureKey(state: 'idle' | 'jumping', dir: CorgiDirection): string {
+function resolveTextureKey(characterId: string, state: 'idle' | 'jumping', dir: CorgiDirection): string {
   if (state === 'jumping') {
-    return dir === 'left' ? 'corgi_jump_left' : 'corgi_jump_right';
+    return getCharacterTextureKey(characterId, dir === 'left' ? CHARACTER_ASSETS.JUMP_LEFT : CHARACTER_ASSETS.JUMP_RIGHT);
   }
-  return dir === 'left' ? 'corgi_left' : 'corgi_right';
+  return getCharacterTextureKey(characterId, dir === 'left' ? CHARACTER_ASSETS.LEFT : CHARACTER_ASSETS.RIGHT);
 }
 
 export class Player {
@@ -38,6 +36,7 @@ export class Player {
   readonly HALF_W = 22;
   readonly HALF_H = 28;
 
+  private characterId: string;
   private sprite: Phaser.GameObjects.Image;
   private _direction: CorgiDirection = 'left';
   private _state: CorgiState = 'idle';
@@ -45,14 +44,25 @@ export class Player {
   // idle-anim 전용
   private _animTimer: number = 0;
   private _animFrame: 0 | 1 = 0;
+  private _idleFrames: [string, string];
 
   // shock 전용
   private _shockFrameIdx: number = 0;
+  private _shockFrames: [string, string];
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
+  constructor(scene: Phaser.Scene, x: number, y: number, characterId: string) {
     this.x = x;
     this.y = y;
-    this.sprite = scene.add.image(x, y, getTextureKey('idle', this._direction));
+    this.characterId = characterId;
+    this._idleFrames = [
+      getCharacterTextureKey(characterId, CHARACTER_ASSETS.IDLE_01),
+      getCharacterTextureKey(characterId, CHARACTER_ASSETS.IDLE_02),
+    ];
+    this._shockFrames = [
+      getCharacterTextureKey(characterId, CHARACTER_ASSETS.SHOCK_01),
+      getCharacterTextureKey(characterId, CHARACTER_ASSETS.SHOCK_02),
+    ];
+    this.sprite = scene.add.image(x, y, resolveTextureKey(characterId, 'idle', this._direction));
     this.sprite.setDepth(DEPTH.PLAYER);
     this.sprite.setOrigin(0.5, 0.5);
     this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
@@ -65,7 +75,7 @@ export class Player {
       if (this._animTimer >= ANIM_FRAME_MS) {
         this._animTimer -= ANIM_FRAME_MS;
         this._animFrame = this._animFrame === 0 ? 1 : 0;
-        this.sprite.setTexture(IDLE_ANIM_FRAMES[this._animFrame]);
+        this.sprite.setTexture(this._idleFrames[this._animFrame]);
         this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE); // idle: 887px 캔버스
       }
     } else if (this._state === 'gameover-fly' || this._state === 'fly-anim') {
@@ -78,10 +88,10 @@ export class Player {
         if (this._shockFrameIdx >= SHOCK_TOTAL_FRAMES) {
           // 애니메이션 완료 → idle 복귀
           this._state = 'idle';
-          this.sprite.setTexture(getTextureKey('idle', this._direction));
+          this.sprite.setTexture(resolveTextureKey(this.characterId, 'idle', this._direction));
           this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
         } else {
-          this.sprite.setTexture(SHOCK_FRAMES[this._shockFrameIdx % 2]!);
+          this.sprite.setTexture(this._shockFrames[this._shockFrameIdx % 2]!);
           this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
         }
       }
@@ -104,7 +114,7 @@ export class Player {
     this._state = 'idle';
     this._animTimer = 0;
     this.sprite.angle = 0; // fly-anim에서 복귀 시 회전 초기화
-    this.sprite.setTexture(getTextureKey('idle', dir));
+    this.sprite.setTexture(resolveTextureKey(this.characterId, 'idle', dir));
     this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
@@ -114,7 +124,7 @@ export class Player {
     this._direction = dir;
     this._state = 'jumping';
     this._animTimer = 0;
-    this.sprite.setTexture(getTextureKey('jumping', dir));
+    this.sprite.setTexture(resolveTextureKey(this.characterId, 'jumping', dir));
     this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
@@ -124,14 +134,14 @@ export class Player {
     this._state = 'idle-anim';
     this._animTimer = 0;
     this._animFrame = 0;
-    this.sprite.setTexture(IDLE_ANIM_FRAMES[0]);
+    this.sprite.setTexture(this._idleFrames[0]);
     this.sprite.setDisplaySize(DISPLAY_SIZE, DISPLAY_SIZE); // idle: 887px 캔버스
   }
 
   /** 게임오버 이미지로 전환 — 이후 상태 변경 불가 */
   playGameOver(): void {
     this._state = 'gameover';
-    this.sprite.setTexture('corgi_gameover');
+    this.sprite.setTexture(getCharacterTextureKey(this.characterId, CHARACTER_ASSETS.GAMEOVER));
     this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
@@ -140,7 +150,7 @@ export class Player {
     if (this._state === 'shock' || this._state === 'gameover' || this._state === 'gameover-fly') return;
     this._state = 'fly-anim';
     this.sprite.angle = 0;
-    this.sprite.setTexture('corgi_gameover_fly');
+    this.sprite.setTexture(getCharacterTextureKey(this.characterId, CHARACTER_ASSETS.GAMEOVER_FLY));
     this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
@@ -148,7 +158,7 @@ export class Player {
   playGameOverFly(): void {
     this._state = 'gameover-fly';
     this.sprite.angle = 0;
-    this.sprite.setTexture('corgi_gameover_fly');
+    this.sprite.setTexture(getCharacterTextureKey(this.characterId, CHARACTER_ASSETS.GAMEOVER_FLY));
     this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 
@@ -157,7 +167,7 @@ export class Player {
     this._state         = 'shock';
     this._animTimer     = 0;
     this._shockFrameIdx = 0;
-    this.sprite.setTexture(SHOCK_FRAMES[0]);
+    this.sprite.setTexture(this._shockFrames[0]);
     this.sprite.setDisplaySize(DISPLAY_SIZE_LARGE, DISPLAY_SIZE_LARGE);
   }
 

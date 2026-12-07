@@ -696,7 +696,7 @@ export class GameScene extends Phaser.Scene {
     const sx = startCloud?.x ?? BASE_WIDTH / 2;
     const sy = startCloud ? startCloud.topY - this.getPlayerHalfH() : BASE_HEIGHT - 400;
 
-    this.player = new Player(this, sx, sy);
+    this.player = new Player(this, sx, sy, this.saveManager.getSelectedCharacterId());
     this.player.isOnGround = true;
     this.landingOffsetX = 0;
 
@@ -1474,7 +1474,7 @@ export class GameScene extends Phaser.Scene {
     );
 
     if (jumped) {
-      this.idleAnimTimer = 0; // idle-anim 리셋 → corgi_left/right로 복귀
+      this.idleAnimTimer = 0; // idle-anim 리셋 → idle 방향 이미지로 복귀
       this.jumpedFromId = this.currentCloudId;
       this.jumpTime = this.time.now;
       this.resetMissDetection();

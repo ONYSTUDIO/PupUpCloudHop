@@ -1,6 +1,7 @@
 import type { SaveData } from '@game-types/game';
 import { STORAGE_KEYS, UPGRADE_CONFIG } from '@config/constants';
 import { DAILY_MISSIONS, WEEKLY_MISSIONS } from '@config/missions';
+import { CHARACTERS, DEFAULT_CHARACTER_ID, type CharacterId } from '@config/characters';
 
 /**
  * 저장소 어댑터 인터페이스 — 추후 Capacitor Preferences로 교체 가능
@@ -64,6 +65,9 @@ const DEFAULT_SAVE: SaveData = {
   weeklyMissionClaimed: [],
   // 영구 업그레이드
   upgrades: { rocketLevel: 0, itemRateLevel: 0, shieldLevel: 0 },
+  // 캐릭터
+  ownedCharacterIds: [DEFAULT_CHARACTER_ID],
+  selectedCharacterId: DEFAULT_CHARACTER_ID,
 };
 
 export class SaveManager {
@@ -304,6 +308,45 @@ export class SaveManager {
     this.addCoins(diamondAmount * 150);
     return true;
   }
+
+  // ─── 캐릭터 ──────────────────────────────────────────────
+
+  getSelectedCharacterId(): CharacterId {
+    const id = this.data.selectedCharacterId;
+    if (!id || !(id in CHARACTERS)) return DEFAULT_CHARACTER_ID;
+    const char = CHARACTERS[id as CharacterId];
+    if (!char.isEnabled) return DEFAULT_CHARACTER_ID;
+    return id as CharacterId;
+  }
+
+  getOwnedCharacterIds(): string[] {
+    return [...(this.data.ownedCharacterIds ?? [DEFAULT_CHARACTER_ID])];
+  }
+
+  hasCharacter(characterId: string): boolean {
+    return (this.data.ownedCharacterIds ?? []).includes(characterId);
+  }
+
+  unlockCharacter(characterId: CharacterId): void {
+    if (!this.data.ownedCharacterIds) {
+      this.data.ownedCharacterIds = [DEFAULT_CHARACTER_ID];
+    }
+    if (!this.data.ownedCharacterIds.includes(characterId)) {
+      this.data.ownedCharacterIds.push(characterId);
+      this.persist();
+    }
+  }
+
+  /** 캐릭터 선택. 미보유이거나 isEnabled=false면 false 반환. */
+  selectCharacter(characterId: CharacterId): boolean {
+    if (!this.hasCharacter(characterId)) return false;
+    if (!CHARACTERS[characterId].isEnabled) return false;
+    this.data.selectedCharacterId = characterId;
+    this.persist();
+    return true;
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
 
   buySkin(skinId: string): void {
     if (!this.data.ownedSkins.includes(skinId)) {
@@ -694,6 +737,13 @@ export class SaveManager {
       // v1→v2 마이그레이션: dailyItemPickedUp (bool) → dailyItemPickupCount (number)
       if (parsed['dailyItemPickedUp'] === true && !('dailyItemPickupCount' in parsed)) {
         merged.dailyItemPickupCount = 1;
+      }
+      // 캐릭터 시스템 마이그레이션: 필드 없거나 유효하지 않은 ID면 기본값으로 복구
+      if (!Array.isArray(merged.ownedCharacterIds) || merged.ownedCharacterIds.length === 0) {
+        merged.ownedCharacterIds = [DEFAULT_CHARACTER_ID];
+      }
+      if (!merged.selectedCharacterId || !(merged.selectedCharacterId in CHARACTERS)) {
+        merged.selectedCharacterId = DEFAULT_CHARACTER_ID;
       }
       return merged;
     } catch {

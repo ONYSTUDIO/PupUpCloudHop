@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '@config/constants';
 import { BASE_WIDTH, BASE_HEIGHT } from '@config/gameConfig';
 import { authService } from '../services/AuthService';
+import { SaveManager } from '@managers/SaveManager';
+import { getCharacterAssetPath, getCharacterTextureKey, REQUIRED_GAME_ASSETS } from '@config/characterAssets';
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -19,16 +21,13 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('bg_login_town', 'assets/images/backgrounds/bg_login_town.png');
     this.load.image('bg_main_town',  'assets/images/backgrounds/bg_main_town.png');
 
-    this.load.image('corgi_left',       'assets/images/characters/corgi_left.png');
-    this.load.image('corgi_right',      'assets/images/characters/corgi_right.png');
-    this.load.image('corgi_jump_left',  'assets/images/characters/corgi_jump_left.png');
-    this.load.image('corgi_jump_right', 'assets/images/characters/corgi_jump_right.png');
-    this.load.image('corgi_idle_1',     'assets/images/characters/corgi_idle_1.png');
-    this.load.image('corgi_idle_2',     'assets/images/characters/corgi_idle_2.png');
-    this.load.image('corgi_shock_01',    'assets/images/characters/corgi_shock_01.png');
-    this.load.image('corgi_shock_02',    'assets/images/characters/corgi_shock_02.png');
-    this.load.image('corgi_gameover',    'assets/images/characters/corgi_gameover.png');
-    this.load.image('corgi_gameover_fly','assets/images/characters/corgi_gameover_fly.png');
+    const characterId = new SaveManager().getSelectedCharacterId();
+    for (const asset of REQUIRED_GAME_ASSETS) {
+      this.load.image(
+        getCharacterTextureKey(characterId, asset),
+        getCharacterAssetPath(characterId, asset),
+      );
+    }
 
     this.load.image('type_A',  'assets/images/platforms/type_A.png');
     this.load.image('type_B',  'assets/images/platforms/type_B.png');
