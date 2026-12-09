@@ -135,6 +135,27 @@ export class ProfileService {
     return data as number;
   }
 
+  /** 캐릭터 언락 RPC. 이미 보유 중이면 아무 동작 없음 (ON CONFLICT DO NOTHING). */
+  async unlockCharacter(characterId: string): Promise<void> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).rpc('unlock_character', { p_character_id: characterId });
+    if (error) throw error;
+  }
+
+  /** 선택 캐릭터 변경 RPC. 미보유 캐릭터 선택 시 에러 발생. */
+  async setSelectedCharacter(characterId: string): Promise<void> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).rpc('set_selected_character', { p_character_id: characterId });
+    if (error) throw error;
+  }
+
+  /** [테스트용] 마이펫을 코기만 보유한 초기 상태로 초기화. reset_my_pet RPC 경유 (RLS DELETE 우회). */
+  async resetCharacters(): Promise<void> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).rpc('reset_my_pet');
+    if (error) throw error;
+  }
+
   /** [테스트용] DB의 룰렛 스핀 상태를 초기화. */
   async resetRouletteState(): Promise<void> {
     const uid = await this.getUserId();

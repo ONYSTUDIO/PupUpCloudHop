@@ -4,6 +4,7 @@ import { BASE_WIDTH, BASE_HEIGHT } from '@config/baseDimensions';
 import { SaveManager } from '@managers/SaveManager';
 import { authService } from '../services/AuthService';
 import { missionService } from '@services/MissionService';
+import { profileService } from '@services/ProfileService';
 import { TopHud } from '@ui/TopHud';
 import { MetaIconPanel } from '@ui/MetaIconPanel';
 import { CheatPopup, CheatSettings } from '@ui/CheatPopup';
@@ -520,6 +521,12 @@ export class MainScene extends Phaser.Scene {
       () => {
         this.saveManager.resetAttendanceState();
         this.refreshAttendanceBadge();
+      },
+      () => {
+        this.saveManager.resetCharacters();
+        profileService.resetCharacters().catch((e: unknown) => {
+          console.warn('[ProfileService] resetCharacters failed', e);
+        });
       },
     );
   }

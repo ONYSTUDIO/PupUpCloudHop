@@ -337,6 +337,23 @@ export class SaveManager {
     }
   }
 
+  /** 미획득 캐릭터 중 무작위 1종 반환. 전부 보유 시 null. */
+  getRandomUnlockCharacterId(): CharacterId | null {
+    const owned = this.getOwnedCharacterIds();
+    const candidates = (Object.values(CHARACTERS) as typeof CHARACTERS[CharacterId][])
+      .filter(c => !c.isDefault && !owned.includes(c.id))
+      .map(c => c.id as CharacterId);
+    if (candidates.length === 0) return null;
+    return candidates[Math.floor(Math.random() * candidates.length)] ?? null;
+  }
+
+  /** [테스트용] 보유 캐릭터를 코기만 남기고 초기화. */
+  resetCharacters(): void {
+    this.data.ownedCharacterIds  = [DEFAULT_CHARACTER_ID];
+    this.data.selectedCharacterId = DEFAULT_CHARACTER_ID;
+    this.persist();
+  }
+
   /** 캐릭터 선택. 미보유이거나 isEnabled=false면 false 반환. */
   selectCharacter(characterId: CharacterId): boolean {
     if (!this.hasCharacter(characterId)) return false;

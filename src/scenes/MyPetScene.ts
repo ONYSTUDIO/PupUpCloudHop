@@ -4,6 +4,7 @@ import { BASE_WIDTH, BASE_HEIGHT } from '@config/gameConfig';
 import { CHARACTERS, type CharacterId } from '@config/characters';
 import { CHARACTER_ASSETS, getCharacterTextureKey, getCharacterAssetPath } from '@config/characterAssets';
 import { SaveManager } from '@managers/SaveManager';
+import { profileService } from '@services/ProfileService';
 
 // ─── Slot Policy ───────────────────────────────────────────────────────────
 // 최초 빈 슬롯 수. 획득 캐릭터 슬롯 + 빈 슬롯 4개로 시작.
@@ -79,6 +80,7 @@ interface MyPetSceneData { from?: string }
 export class MyPetScene extends Phaser.Scene {
   private fromScene: string = SCENE_KEYS.MAIN;
   private saveManager!: SaveManager;
+  private ownedSetCache: Set<string> = new Set();
 
   private selectedPetId!: CharacterId;
   private activePetId!: CharacterId;
@@ -117,14 +119,14 @@ export class MyPetScene extends Phaser.Scene {
 
   init(data: MyPetSceneData): void {
     this.fromScene = data?.from ?? SCENE_KEYS.MAIN;
+    // init()에서 SaveManager를 미리 생성해 preload/create 양쪽에서 동일한 보유 목록 사용
+    this.saveManager    = new SaveManager();
+    this.ownedSetCache  = new Set(this.saveManager.getOwnedCharacterIds());
   }
 
   preload(): void {
-    // preload()는 create() 전 실행되므로 임시 SaveManager 사용
-    const sm = new SaveManager();
-    const ownedSet = new Set(sm.getOwnedCharacterIds());
     CHAR_ORDER
-      .filter(id => ownedSet.has(id))
+      .filter(id => this.ownedSetCache.has(id))
       .forEach(id => {
         const key = getCharacterTextureKey(id, CHARACTER_ASSETS.IDLE_01);
         if (!this.textures.exists(key)) {
@@ -137,7 +139,6 @@ export class MyPetScene extends Phaser.Scene {
     this.slotGfxMap.clear();
     this.slotBadgeMap.clear();
 
-    this.saveManager   = new SaveManager();
     this.activePetId   = this.saveManager.getSelectedCharacterId() as CharacterId;
     this.selectedPetId = this.activePetId;
     this.ownedChars    = this.getOwnedCharsInOrder();
@@ -431,6 +432,7 @@ export class MyPetScene extends Phaser.Scene {
 
     this.activePetId = this.selectedPetId;
     this.saveManager.selectCharacter(this.activePetId);
+    profileService.setSelectedCharacter(this.activePetId).catch(() => { /* 로컬 저장 완료, DB 실패 무시 */ });
     this.refreshAllSlotBorders();
     this.refreshCompanionBadges();
     this.updatePreview(this.activePetId);

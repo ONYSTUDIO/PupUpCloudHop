@@ -90,7 +90,8 @@ export const ITEM_CONFIG = {
   CAPSULE_ITEM_SPAWN_MIN: 8,    // 최소 스폰 간격
   CAPSULE_ITEM_SPAWN_MAX: 15,   // 최대 스폰 간격
   CAPSULE_ITEM_HOVER_Y: 88,     // 구름 상단에서 아이템 띄우는 높이 (px)
-  CAPSULE_ITEM_DUPLICATE_COINS: 30, // 중복 획득 시 지급 코인 (밸런스 미확정)
+  CAPSULE_ITEM_DUPLICATE_COINS: 30,      // 중복 획득 시 지급 코인 (밸런스 미확정)
+  CAPSULE_ITEM_DUPLICATE_FRAGMENTS: 5,   // 중복 획득 시 지급 아이템 조각 (밸런스 미확정)
 } as const;
 
 // 캐릭터 캡슐 Fly-to-HUD 연출 설정

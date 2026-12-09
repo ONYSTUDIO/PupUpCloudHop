@@ -1534,9 +1534,19 @@ export class GameScene extends Phaser.Scene {
       this.scoreHud.showSlowTimer(this.timeSlowSystem.timer);
     }
 
-    // 캐릭터 캡슐 수집 — Fly-to-HUD 연출 실행 (실제 보상 처리는 추후 연동)
+    // 캐릭터 캡슐 수집 — 보상 처리 후 Fly-to-HUD 연출
     const capsulePos = this.characterCapsuleItemSystem.checkLanding(cloud);
     if (capsulePos) {
+      const unlockId = this.saveManager.getRandomUnlockCharacterId();
+      if (unlockId !== null) {
+        this.saveManager.unlockCharacter(unlockId);
+        profileService.unlockCharacter(unlockId).catch(() => { /* 로컬 저장 완료, DB 실패 무시 */ });
+        console.log('[Capsule] 신규 캐릭터 언락:', unlockId);
+      } else {
+        this.saveManager.addCoins(ITEM_CONFIG.CAPSULE_ITEM_DUPLICATE_COINS);
+        this.saveManager.addFragments(ITEM_CONFIG.CAPSULE_ITEM_DUPLICATE_FRAGMENTS);
+        console.log('[Capsule] 중복 — 코인+조각 지급');
+      }
       const { x: hudX, y: hudY } = this.getMyPetIconScreenPos();
       this.flyToHudSystem.playCapsuleFly(
         capsulePos.worldX,

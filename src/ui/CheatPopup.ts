@@ -27,7 +27,7 @@ export interface CheatSettings {
 const CX = BASE_WIDTH / 2;
 const CY = BASE_HEIGHT / 2;
 const PANEL_W = 780;
-const PANEL_H = 1420;
+const PANEL_H = 1350;
 
 export class CheatPopup {
   private objs: Phaser.GameObjects.GameObject[] = [];
@@ -54,6 +54,7 @@ export class CheatPopup {
     onResetMissions: () => void,
     onAddRevivalItem: () => void,
     onResetAttendance: () => void,
+    onResetMyPet: () => void,
   ) {
     this.pattern = initial.pattern;
     this.shield = initial.startWithShield;
@@ -61,6 +62,9 @@ export class CheatPopup {
     this.guideLines = initial.showGuideLines;
     this.landingShake = initial.landingShake;
     this.bossMode = initial.bossMode;
+
+    // PT = 패널 상단 기준점. 모든 Y 위치는 PT + offset 으로 계산.
+    const PT = CY - PANEL_H / 2;
 
     // ── dim overlay ──────────────────────────────────────────
     this.reg(
@@ -77,22 +81,22 @@ export class CheatPopup {
 
     // ── 제목 ─────────────────────────────────────────────────
     this.reg(
-      scene.add.text(CX, CY - 325, '테스트 설정', {
-        fontSize: '64px', fontStyle: 'bold',
-        color: '#ffee44', stroke: '#443300', strokeThickness: 5,
+      scene.add.text(CX, PT + 55, '테스트 설정', {
+        fontSize: '48px', fontStyle: 'bold',
+        color: '#ffee44', stroke: '#443300', strokeThickness: 4,
       }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
     );
 
     // ── 패턴 선택 ────────────────────────────────────────────
     this.reg(
-      scene.add.text(CX, CY - 200, '조작 방식', {
-        fontSize: '40px', color: '#99aaee',
+      scene.add.text(CX, PT + 118, '조작 방식', {
+        fontSize: '32px', color: '#99aaee',
       }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
     );
 
     this.reg(
-      scene.add.text(CX - 320, CY - 120, '◀', {
-        fontSize: '64px', color: '#ffffff',
+      scene.add.text(CX - 300, PT + 185, '◀', {
+        fontSize: '50px', color: '#ffffff',
       }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP)
         .setInteractive({ useHandCursor: true })
         .on('pointerdown', () => this.cyclePattern(-1))
@@ -100,15 +104,15 @@ export class CheatPopup {
         .on('pointerout',  function (this: Phaser.GameObjects.Text) { this.setAlpha(1); }),
     );
 
-    this.patternLbl = scene.add.text(CX, CY - 120, '', {
-      fontSize: '50px', fontStyle: 'bold', color: '#ffffff',
+    this.patternLbl = scene.add.text(CX, PT + 185, '', {
+      fontSize: '38px', fontStyle: 'bold', color: '#ffffff',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP);
     this.reg(this.patternLbl);
     this.updatePatternLabel();
 
     this.reg(
-      scene.add.text(CX + 320, CY - 120, '▶', {
-        fontSize: '64px', color: '#ffffff',
+      scene.add.text(CX + 300, PT + 185, '▶', {
+        fontSize: '50px', color: '#ffffff',
       }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP)
         .setInteractive({ useHandCursor: true })
         .on('pointerdown', () => this.cyclePattern(1))
@@ -116,66 +120,66 @@ export class CheatPopup {
         .on('pointerout',  function (this: Phaser.GameObjects.Text) { this.setAlpha(1); }),
     );
 
-    // ── 구분선 ───────────────────────────────────────────────
+    // ── 구분선 1 ─────────────────────────────────────────────
     const divG = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH.POPUP);
     divG.lineStyle(1, 0x334466, 0.7);
     divG.beginPath();
-    divG.moveTo(CX - PANEL_W / 2 + 40, CY + 0);
-    divG.lineTo(CX + PANEL_W / 2 - 40, CY + 0);
+    divG.moveTo(CX - PANEL_W / 2 + 40, PT + 240);
+    divG.lineTo(CX + PANEL_W / 2 - 40, PT + 240);
     divG.strokePath();
     this.reg(divG);
 
     // ── 방어막 토글 ──────────────────────────────────────────
     this.reg(
-      scene.add.text(CX - 80, CY + 75, '방어막 시작', {
-        fontSize: '46px', color: '#ccddff',
+      scene.add.text(CX - 80, PT + 293, '방어막 시작', {
+        fontSize: '36px', color: '#ccddff',
       }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
     );
-    this.shieldBtn = this.makeToggleBtn(scene, CX + 120, CY + 75, this.shield, () => {
+    this.shieldBtn = this.makeToggleBtn(scene, CX + 110, PT + 293, this.shield, () => {
       this.shield = !this.shield;
       this.refreshToggle(this.shieldBtn, this.shield);
     });
 
     // ── 자석 토글 ────────────────────────────────────────────
     this.reg(
-      scene.add.text(CX - 80, CY + 175, '자석 시작', {
-        fontSize: '46px', color: '#ccddff',
+      scene.add.text(CX - 80, PT + 365, '자석 시작', {
+        fontSize: '36px', color: '#ccddff',
       }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
     );
-    this.magnetBtn = this.makeToggleBtn(scene, CX + 120, CY + 175, this.magnet, () => {
+    this.magnetBtn = this.makeToggleBtn(scene, CX + 110, PT + 365, this.magnet, () => {
       this.magnet = !this.magnet;
       this.refreshToggle(this.magnetBtn, this.magnet);
     });
 
     // ── UI 가이드선 토글 ─────────────────────────────────────
     this.reg(
-      scene.add.text(CX - 80, CY + 275, 'UI 가이드선 표시', {
-        fontSize: '46px', color: '#ccddff',
+      scene.add.text(CX - 80, PT + 437, 'UI 가이드선 표시', {
+        fontSize: '36px', color: '#ccddff',
       }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
     );
-    this.guideLinesBtn = this.makeToggleBtn(scene, CX + 120, CY + 275, this.guideLines, () => {
+    this.guideLinesBtn = this.makeToggleBtn(scene, CX + 110, PT + 437, this.guideLines, () => {
       this.guideLines = !this.guideLines;
       this.refreshToggle(this.guideLinesBtn, this.guideLines);
     });
 
     // ── 착지 화면 흔들림 토글 ────────────────────────────────
     this.reg(
-      scene.add.text(CX - 80, CY + 375, '착지 화면 흔들림', {
-        fontSize: '46px', color: '#ccddff',
+      scene.add.text(CX - 80, PT + 509, '착지 화면 흔들림', {
+        fontSize: '36px', color: '#ccddff',
       }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
     );
-    this.landingShakeBtn = this.makeToggleBtn(scene, CX + 120, CY + 375, this.landingShake, () => {
+    this.landingShakeBtn = this.makeToggleBtn(scene, CX + 110, PT + 509, this.landingShake, () => {
       this.landingShake = !this.landingShake;
       this.refreshToggle(this.landingShakeBtn, this.landingShake);
     });
 
     // ── 보스 모드 토글 ───────────────────────────────────────
     this.reg(
-      scene.add.text(CX - 80, CY + 475, '보스 모드', {
-        fontSize: '46px', color: '#ffbbbb',
+      scene.add.text(CX - 80, PT + 581, '보스 모드', {
+        fontSize: '36px', color: '#ffbbbb',
       }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
     );
-    this.bossModeBtn = this.makeToggleBtn(scene, CX + 120, CY + 475, this.bossMode, () => {
+    this.bossModeBtn = this.makeToggleBtn(scene, CX + 110, PT + 581, this.bossMode, () => {
       this.bossMode = !this.bossMode;
       this.refreshToggle(this.bossModeBtn, this.bossMode);
     });
@@ -184,21 +188,21 @@ export class CheatPopup {
     const divG2 = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH.POPUP);
     divG2.lineStyle(1, 0x334466, 0.7);
     divG2.beginPath();
-    divG2.moveTo(CX - PANEL_W / 2 + 40, CY + 538);
-    divG2.lineTo(CX + PANEL_W / 2 - 40, CY + 538);
+    divG2.moveTo(CX - PANEL_W / 2 + 40, PT + 638);
+    divG2.lineTo(CX + PANEL_W / 2 - 40, PT + 638);
     divG2.strokePath();
     this.reg(divG2);
 
     // ── 미션 초기화 ──────────────────────────────────────────
     this.reg(
-      scene.add.text(CX - 80, CY + 600, '미션 초기화', {
-        fontSize: '46px', color: '#ffccaa',
+      scene.add.text(CX - 80, PT + 692, '미션 초기화', {
+        fontSize: '36px', color: '#ffccaa',
       }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
     );
-    const resetBtn = scene.add.text(CX + 120, CY + 600, '초기화', {
-      fontSize: '44px', fontStyle: 'bold', color: '#ffffff',
-      backgroundColor: '#883311', padding: { x: 32, y: 14 },
-      fixedWidth: 160, align: 'center',
+    const resetBtn = scene.add.text(CX + 110, PT + 692, '초기화', {
+      fontSize: '36px', fontStyle: 'bold', color: '#ffffff',
+      backgroundColor: '#883311', padding: { x: 20, y: 9 },
+      fixedWidth: 130, align: 'center',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP)
       .setInteractive({ useHandCursor: true })
       .on('pointerover', function (this: Phaser.GameObjects.Text) { this.setAlpha(0.85); })
@@ -214,14 +218,14 @@ export class CheatPopup {
 
     // ── 부활 아이템 지급 ─────────────────────────────────────
     this.reg(
-      scene.add.text(CX - 80, CY + 690, '부활 아이템', {
-        fontSize: '46px', color: '#ddbbff',
+      scene.add.text(CX - 80, PT + 764, '부활 아이템', {
+        fontSize: '36px', color: '#ddbbff',
       }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
     );
-    const revivalBtn = scene.add.text(CX + 120, CY + 690, '지급 (+1)', {
-      fontSize: '44px', fontStyle: 'bold', color: '#ffffff',
-      backgroundColor: '#553388', padding: { x: 32, y: 14 },
-      fixedWidth: 200, align: 'center',
+    const revivalBtn = scene.add.text(CX + 110, PT + 764, '지급 (+1)', {
+      fontSize: '36px', fontStyle: 'bold', color: '#ffffff',
+      backgroundColor: '#553388', padding: { x: 20, y: 9 },
+      fixedWidth: 165, align: 'center',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP)
       .setInteractive({ useHandCursor: true })
       .on('pointerover', function (this: Phaser.GameObjects.Text) { this.setAlpha(0.85); })
@@ -237,14 +241,14 @@ export class CheatPopup {
 
     // ── 출석 초기화 ──────────────────────────────────────────
     this.reg(
-      scene.add.text(CX - 80, CY + 760, '출석 초기화', {
-        fontSize: '46px', color: '#aaddcc',
+      scene.add.text(CX - 80, PT + 836, '출석 초기화', {
+        fontSize: '36px', color: '#aaddcc',
       }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
     );
-    const attendanceResetBtn = scene.add.text(CX + 120, CY + 760, '초기화', {
-      fontSize: '44px', fontStyle: 'bold', color: '#ffffff',
-      backgroundColor: '#226644', padding: { x: 32, y: 14 },
-      fixedWidth: 160, align: 'center',
+    const attendanceResetBtn = scene.add.text(CX + 110, PT + 836, '초기화', {
+      fontSize: '36px', fontStyle: 'bold', color: '#ffffff',
+      backgroundColor: '#226644', padding: { x: 20, y: 9 },
+      fixedWidth: 130, align: 'center',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP)
       .setInteractive({ useHandCursor: true })
       .on('pointerover', function (this: Phaser.GameObjects.Text) { this.setAlpha(0.85); })
@@ -258,11 +262,34 @@ export class CheatPopup {
       });
     this.reg(attendanceResetBtn);
 
+    // ── 마이펫 초기화 ─────────────────────────────────────────
+    this.reg(
+      scene.add.text(CX - 80, PT + 908, '마이펫 초기화', {
+        fontSize: '36px', color: '#ffaacc',
+      }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.POPUP),
+    );
+    const myPetResetBtn = scene.add.text(CX + 110, PT + 908, '초기화', {
+      fontSize: '36px', fontStyle: 'bold', color: '#ffffff',
+      backgroundColor: '#883344', padding: { x: 20, y: 9 },
+      fixedWidth: 130, align: 'center',
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerover', function (this: Phaser.GameObjects.Text) { this.setAlpha(0.85); })
+      .on('pointerout',  function (this: Phaser.GameObjects.Text) { this.setAlpha(1); })
+      .on('pointerdown', () => {
+        onResetMyPet();
+        myPetResetBtn.setText('완료!');
+        scene.time.delayedCall(1200, () => {
+          if (!this.destroyed) myPetResetBtn.setText('초기화');
+        });
+      });
+    this.reg(myPetResetBtn);
+
     // ── 닫기 버튼 ────────────────────────────────────────────
     this.reg(
-      scene.add.text(CX, CY + 845, '닫기', {
-        fontSize: '56px', fontStyle: 'bold', color: '#ffffff',
-        backgroundColor: '#2a5a80', padding: { x: 80, y: 22 },
+      scene.add.text(CX, PT + 1008, '닫기', {
+        fontSize: '44px', fontStyle: 'bold', color: '#ffffff',
+        backgroundColor: '#2a5a80', padding: { x: 64, y: 16 },
       }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP)
         .setInteractive({ useHandCursor: true })
         .on('pointerover', function (this: Phaser.GameObjects.Text) { this.setAlpha(0.85); })
@@ -304,10 +331,10 @@ export class CheatPopup {
     onClick: () => void,
   ): Phaser.GameObjects.Text {
     const btn = scene.add.text(x, y, initialOn ? 'ON' : 'OFF', {
-      fontSize: '44px', fontStyle: 'bold', color: '#ffffff',
+      fontSize: '36px', fontStyle: 'bold', color: '#ffffff',
       backgroundColor: initialOn ? '#1a7a38' : '#7a2222',
-      padding: { x: 32, y: 14 },
-      fixedWidth: 160,
+      padding: { x: 20, y: 9 },
+      fixedWidth: 125,
       align: 'center',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.POPUP)
       .setInteractive({ useHandCursor: true })
