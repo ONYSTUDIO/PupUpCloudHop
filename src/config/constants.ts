@@ -10,6 +10,7 @@ export const SCENE_KEYS = {
   RESULT: 'ResultScene',
   SHOP: 'ShopScene',
   ROULETTE: 'RouletteScene',
+  MY_PET: 'MyPetScene',
 } as const;
 
 export const STORAGE_KEYS = {
