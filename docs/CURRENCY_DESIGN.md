@@ -1,5 +1,7 @@
 # CURRENCY_DESIGN — 안 떨어질개: 재화 시스템 설계
 
+> **이 문서는 ECONOMY_DESIGN.md로 대체되었습니다.** 다이아몬드 재화는 제거되었으며, 현재 설계 기준은 ECONOMY_DESIGN.md를 참조하세요.
+
 ---
 
 ## 재화 종류 개요

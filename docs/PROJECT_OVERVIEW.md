@@ -255,7 +255,7 @@ UI 영역 때문에 게임 플레이 화면이 잘리지 않으며,
 상단 고정 (Overlay). 2단으로 구성하며 HUD 1은 씬 공통으로 사용.
 
 ```
-[HUD 1 — TopHud]   프로필  🪙 코인  💎 다이아  ⏸ (인게임에서만)
+[HUD 1 — TopHud]   프로필  🪙 코인  ⏸ (인게임에서만)
 [HUD 2 — ScoreHud] 점수 / BEST / 로켓·자석 타이머  (인게임 전용)
 ```
 
@@ -336,7 +336,7 @@ localStorage (`pup_up_save`)
 
 - 최고 점수 / 최고 착지 수
 - 누적 점프 수 / 게임 플레이 횟수
-- 코인 / 다이아몬드
+- 코인
 - 보유 스킨 / 장착 스킨
 - 방어막·자석·부활 아이템 수량
 - 수령 완료 미션 목록
@@ -346,7 +346,7 @@ localStorage (`pup_up_save`)
 
 Supabase DB (온라인 로그인 시)
 
-- profiles: 닉네임, 최고 점수, 최고 착지 수, 코인 / 다이아몬드
+- profiles: 닉네임, 최고 점수, 최고 착지 수, 코인
 - player_inventory: 방어막·자석·부활 아이템 수량
 - claimed_missions: 수령 완료 미션 목록
 - roulette_state: 룰렛 마지막 사용일, 유료 스핀 횟수

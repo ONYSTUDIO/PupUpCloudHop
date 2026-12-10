@@ -65,7 +65,7 @@ HUD / 메타 아이콘 / 하단 버튼 패널
 ```
 ┌────────────────────────────────────┐  Y = 0
 │  ← HUD 1 (TopHud, 공통) →         │
-│  [아바타] 이름   🪙 코인  💎 다이아  ⏸ │
+│  [아바타] 이름   🪙 코인  ⏸ │
 ├────────────────────────────────────┤
 │  ← HUD 2 (ScoreHud, 인게임 전용) → │
 │           점수 (큰 숫자)            │
@@ -96,7 +96,7 @@ HUD를 두 개의 독립 클래스로 분리하여, **HUD 1(TopHud)은 씬에 �
 ```
 ┌─────────────────────────────────────┐
 │  HUD 1 — TopHud (공통)              │
-│  [아바타] 이름   🪙 코인  💎 다이아  ⏸│
+│  [아바타] 이름   🪙 코인  ⏸│
 └─────────────────────────────────────┘
 ┌─────────────────────────────────────┐
 │  HUD 2 — ScoreHud (GameScene 전용)  │
@@ -107,15 +107,15 @@ HUD를 두 개의 독립 클래스로 분리하여, **HUD 1(TopHud)은 씬에 �
 ### TopHud (HUD 1 — 공통)
 
 - 프로필 (아바타 원 + 이름)
-- 재화 (🪙 코인, 💎 다이아)
+- 재화 (🪙 코인)
 - 일시정지 버튼 `⏸` — `onPause` 콜백이 전달될 때만 렌더링
 
 ```typescript
 // MainScene — 일시정지 없음
-this.topHud = new TopHud(scene, coins, diamonds);
+this.topHud = new TopHud(scene, coins);
 
 // GameScene — 일시정지 있음
-this.topHud = new TopHud(scene, coins, diamonds, () => this.togglePause());
+this.topHud = new TopHud(scene, coins, () => this.togglePause());
 ```
 
 ### ScoreHud (HUD 2 — GameScene 전용)
@@ -136,7 +136,7 @@ this.scoreHud = new ScoreHud(scene, bestScore);
 
 ```
 ┌────────────────────────────────────┐
-│  TopHud: 프로필 / 코인 / 다이아     │  (일시정지 버튼 없음)
+│  TopHud: 프로필 / 코인              │  (일시정지 버튼 없음)
 ├────────────────────────────────────┤
 │                   ┌──────────────┐  │
 │                   │  RIGHT META  │  │
@@ -159,7 +159,7 @@ this.scoreHud = new ScoreHud(scene, bestScore);
 
 | 요소 | 설명 |
 |------|------|
-| TopHud | 프로필 + 코인 + 다이아 (일시정지 없음) |
+| TopHud | 프로필 + 코인 (일시정지 없음) |
 | MetaIconPanel (우측) | 상점 · 룰렛 아이콘 |
 | 캐릭터 (Graphics) | 화면 중앙, 위아래 bounce tween으로 idle 표현 |
 | 최고기록 | 캐릭터 상단 표시 |

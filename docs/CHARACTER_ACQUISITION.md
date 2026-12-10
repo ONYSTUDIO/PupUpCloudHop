@@ -62,15 +62,16 @@
 
 | 상수 | 값 | 위치 |
 |------|----|----|
-| `CAPSULE_ITEM_FIRST_SPAWN` | 5 | `src/config/constants.ts:89` |
-| `CAPSULE_ITEM_SPAWN_MIN` | 8 | `src/config/constants.ts:90` |
-| `CAPSULE_ITEM_SPAWN_MAX` | 15 | `src/config/constants.ts:91` |
+| `CAPSULE_ITEM_FIRST_SPAWN` | 25 | `src/config/constants.ts` |
+| `CAPSULE_ITEM_SPAWN_MIN` | 25 | `src/config/constants.ts` |
+| `CAPSULE_ITEM_SPAWN_MAX` | 50 | `src/config/constants.ts` |
 
-평균 스폰 간격: (8 + 15) ÷ 2 = **11.5개 구름마다 1회**.  
-한 판 평균 25점 기준 패턴1 구름 ~20개 추정 → **판당 0~1.5회** 획득 가능.  
-캐릭터 4종 완수까지 최소 약 3판, 평균 약 5~7판(모두 보유하기 전까지 중복 없음).
+평균 스폰 간격: (25 + 50) ÷ 2 = **37.5개 구름마다 1회**.  
+50점 게임(패턴1 구름 ~46개 추정) 기준 → **판당 0~1회** 획득 가능.  
+25점 이하 짧은 게임에서는 첫 등장 조건(25개) 미충족으로 아예 미등장.  
+캐릭터 4종 완수까지 최소 4판 이상, 평균 더 많은 판 소요 예상(추정).
 
-> 이 수치는 밸런스 미확정(`src/config/constants.ts`의 주석 그대로). 출시 전 조정 가능.
+> 의도: 짧은 판에서 캡슐이 남발되지 않도록 간격을 대폭 확대. 50점 이상 플레이 시 1회 등장을 목표로 조정됨 (2026-12-10 확정).
 
 ### 랜덤 선택 로직 (의사 코드)
 
@@ -132,9 +133,9 @@
 ### 캐릭터 캡슐 — 새 친구 획득
 
 - 인게임 중 패턴1 구름 위에 캡슐 아이콘이 자동 스폰됨
-  - 첫 등장: 패턴1 구름 5번째 (`CAPSULE_ITEM_FIRST_SPAWN = 5`)
-  - 이후 간격: 패턴1 구름 8~15개 간격 무작위 (`CAPSULE_ITEM_SPAWN_MIN/MAX`)
-  - 한 판 기대 획득 횟수: 평균 0~1.5회
+  - 첫 등장: 패턴1 구름 25번째 (`CAPSULE_ITEM_FIRST_SPAWN = 25`)
+  - 이후 간격: 패턴1 구름 25~50개 간격 무작위 (`CAPSULE_ITEM_SPAWN_MIN/MAX`)
+  - 한 판 기대 획득 횟수: 50점 게임 기준 0~1회 (25점 이하에서는 미등장)
 - 캡슐이 붙어있는 구름에 착지하면 즉시 캡슐 획득
 - 획득 순간 Fly-to-HUD 연출이 발동되어 캡슐 아이콘이 HUD 마이펫 아이콘으로 날아간다
 - 연출 완료 후 게임은 중단 없이 그대로 진행된다 (팝업 없음)

@@ -14,7 +14,7 @@ Supabase Auth의 `auth.users`와 1:1 연결. 구글/애플/페이스북 OAuth �
 | `avatar_url` | text | null | OAuth 프로필 이미지 URL (게스트는 null) |
 | `login_type` | smallint | 0 | 로그인 방식 (0=게스트, 1=Google, 2=Apple, 3=Facebook) |
 | `coins` | integer | 0 | 소프트 커런시 (코인) |
-| `diamonds` | integer | 0 | 하드 커런시 (다이아몬드) |
+| `diamonds` | integer | 0 | 하드 커런시 (다이아몬드) (제거 예정 — 마이그레이션 필요) |
 | `fragments` | integer | 0 | 아이템 조각 재화. 미션·출석·인게임 픽업으로 획득. 0 이상 제약 |
 | `best_score` | integer | 0 | 역대 최고 점수 |
 | `best_landings` | integer | 0 | 단일 판 최고 착지 횟수. 착지 미션 달성 판별에 사용 |
@@ -42,7 +42,7 @@ Supabase Auth의 `auth.users`와 1:1 연결. 구글/애플/페이스북 OAuth �
 | 함수 | 반환 | 설명 |
 |------|------|------|
 | `add_coins(amount int)` | integer | 코인 증감 (음수 가능, 동시성 안전) |
-| `add_diamonds(amount int)` | integer | 다이아몬드 증감 (음수 가능, 동시성 안전) |
+| `add_diamonds(amount int)` | integer | 다이아몬드 증감 (음수 가능, 동시성 안전) (제거 예정) |
 | `add_fragments(amount int)` | integer | 아이템 조각 증감 (음수 가능, 동시성 안전) |
 | `record_free_roulette()` | void | 무료 스핀 사용 기록 (날짜 갱신, 유료 횟수 리셋) |
 | `spend_paid_roulette()` | integer | 유료 스핀 다이아 차감. 잔액 부족·소진 시 에러 |
@@ -63,7 +63,7 @@ create table public.profiles (
   avatar_url       text,
 
   coins            integer     not null default 0 check (coins >= 0),
-  diamonds         integer     not null default 0 check (diamonds >= 0),
+  diamonds         integer     not null default 0 check (diamonds >= 0), -- 제거 예정
 
   best_score       integer     not null default 0,
   total_play_count integer     not null default 0,
@@ -151,6 +151,7 @@ begin
 end;
 $$;
 
+-- 제거 예정: add_diamonds RPC는 다이아몬드 재화 제거에 따라 삭제 예정 (마이그레이션 시 DROP FUNCTION)
 create or replace function public.add_diamonds(amount integer)
 returns integer
 language plpgsql
