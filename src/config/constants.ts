@@ -51,7 +51,7 @@ export const LANDING_EFFECT_CONFIG = {
 
 // 별 아이템 / 로켓 모드 설정
 export const ITEM_CONFIG = {
-  STAR_SPAWN_EVERY_N_CLOUDS: 2, // N번째 구름마다 별 1개 등장 (패턴1 구름 기준)
+  STAR_SPAWN_EVERY_N_CLOUDS: 8, // N번째 구름마다 별 1개 등장 (패턴1 구름 기준) — 로켓 직후 재등장 방지용 간격 (기존 2)
   STAR_OUTER_RADIUS: 32,
   STAR_INNER_RADIUS: 14,
   STAR_HOVER_Y: 82,             // 구름 상단 표면 위로 띄우는 높이 (px)
@@ -63,32 +63,30 @@ export const ITEM_CONFIG = {
   MAGNET_TOLERANCE_MULT: 3.5,   // LAND_TOLERANCE_Y 배율 (28 → 98px)
   MAGNET_TOLERANCE_X: 60,       // 착지 X 허용 범위 확장 (구름 양쪽 끝 바깥 px)
   // 인게임 자석 아이템
-  MAGNET_ITEM_SPAWN_MIN: 3,     // 자석 아이템 최소 스폰 간격 (패턴1 구름 기준)
-  MAGNET_ITEM_SPAWN_MAX: 7,     // 자석 아이템 최대 스폰 간격
+  MAGNET_ITEM_SPAWN_MIN: 4,     // 자석 아이템 최소 스폰 간격 (패턴1 구름 기준) — 밸런스 조정 (기존 3)
+  MAGNET_ITEM_SPAWN_MAX: 9,     // 자석 아이템 최대 스폰 간격 (기존 7)
   MAGNET_ITEM_HOVER_Y: 90,      // 구름 상단에서 아이템 띄우는 높이 (px)
   // 인게임 얼음 아이템 / 구름 동결 효과
   ICE_FREEZE_DURATION_SEC: 10,  // 구름 동결 지속 시간 (초)
-  ICE_ITEM_SPAWN_MIN: 4,        // 얼음 아이템 최소 스폰 간격 (패턴1 구름 기준)
-  ICE_ITEM_SPAWN_MAX: 9,        // 얼음 아이템 최대 스폰 간격
+  ICE_ITEM_SPAWN_MIN: 7,        // 얼음 아이템 최소 스폰 간격 (패턴1 구름 기준) — 타임슬로우보다 덜 등장하도록 상향 (기존 4)
+  ICE_ITEM_SPAWN_MAX: 15,       // 얼음 아이템 최대 스폰 간격 (기존 9)
   ICE_ITEM_HOVER_Y: 88,         // 구름 상단에서 아이템 띄우는 높이 (px)
-  // 부활
-  REVIVE_DIAMOND_COST: 3,         // 다이아몬드로 부활 시 소모량
   // 인게임 타임슬로우 아이템
   TIME_SLOW_DURATION_SEC: 8,    // 타임슬로우 지속 시간 (초)
   TIME_SLOW_FACTOR: 0.25,       // 게임 세계 delta 배율 (0.25 = 25% 속도, 75% 감속)
-  TIME_SLOW_ITEM_SPAWN_MIN: 5,  // 아이템 최소 스폰 간격 (패턴1 구름 기준)
-  TIME_SLOW_ITEM_SPAWN_MAX: 10, // 아이템 최대 스폰 간격
+  TIME_SLOW_ITEM_SPAWN_MIN: 6,  // 아이템 최소 스폰 간격 (패턴1 구름 기준) — 밸런스 조정 (기존 5)
+  TIME_SLOW_ITEM_SPAWN_MAX: 12, // 아이템 최대 스폰 간격 (기존 10)
   TIME_SLOW_ITEM_HOVER_Y: 86,   // 구름 상단에서 아이템 띄우는 높이 (px)
   // 인게임 타임부스트 아이템
   TIME_BOOST_DURATION_SEC: 8,   // 타임부스트 지속 시간 (초) — 슬로우와 동일
   TIME_BOOST_FACTOR: 2.0,       // 게임 세계 delta 배율 (2.0 = 200% 속도)
-  TIME_BOOST_ITEM_SPAWN_MIN: 6, // 아이템 최소 스폰 간격 (패턴1 구름 기준)
-  TIME_BOOST_ITEM_SPAWN_MAX: 12,// 아이템 최대 스폰 간격
+  TIME_BOOST_ITEM_SPAWN_MIN: 10, // 아이템 최소 스폰 간격 (패턴1 구름 기준) — 드물게 등장하도록 상향 (기존 6)
+  TIME_BOOST_ITEM_SPAWN_MAX: 20, // 아이템 최대 스폰 간격 (기존 12)
   TIME_BOOST_ITEM_HOVER_Y: 86,  // 구름 상단에서 아이템 띄우는 높이 (px)
   // 인게임 캐릭터 캡슐 아이템 (밸런스 미확정, 출시 전 조정 필요)
-  CAPSULE_ITEM_FIRST_SPAWN: 5,  // 첫 등장 카운트 (패턴1 구름 기준)
-  CAPSULE_ITEM_SPAWN_MIN: 8,    // 최소 스폰 간격
-  CAPSULE_ITEM_SPAWN_MAX: 15,   // 최대 스폰 간격
+  CAPSULE_ITEM_FIRST_SPAWN: 25, // 첫 등장 카운트 (패턴1 구름 기준) — 50점 게임(≈46개)에서 1회 등장 목표 (기존 5)
+  CAPSULE_ITEM_SPAWN_MIN: 25,   // 최소 스폰 간격 — 연속 등장 방지 (기존 8)
+  CAPSULE_ITEM_SPAWN_MAX: 50,   // 최대 스폰 간격 (기존 15)
   CAPSULE_ITEM_HOVER_Y: 88,     // 구름 상단에서 아이템 띄우는 높이 (px)
   CAPSULE_ITEM_DUPLICATE_COINS: 30,      // 중복 획득 시 지급 코인 (밸런스 미확정)
   CAPSULE_ITEM_DUPLICATE_FRAGMENTS: 5,   // 중복 획득 시 지급 아이템 조각 (밸런스 미확정)
