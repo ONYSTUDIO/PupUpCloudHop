@@ -10,7 +10,6 @@ import { MetaIconPanel } from '@ui/MetaIconPanel';
 import { CheatPopup, CheatSettings } from '@ui/CheatPopup';
 import { MissionPopup } from '@ui/MissionPopup';
 import { AttendancePopup } from '@ui/AttendancePopup';
-import { UpgradePopup } from '@ui/UpgradePopup';
 import { JumpPatternType } from '@game-types/game';
 import { UI_LAYOUT } from '@config/uiLayout';
 
@@ -31,7 +30,6 @@ export class MainScene extends Phaser.Scene {
   private cheatPopup: CheatPopup | null = null;
   private missionPopup: MissionPopup | null = null;
   private attendancePopup: AttendancePopup | null = null;
-  private upgradePopup: UpgradePopup | null = null;
   private missionBadge!: Phaser.GameObjects.Graphics;
   private authUnsub: (() => void) | null = null;
 
@@ -401,22 +399,6 @@ export class MainScene extends Phaser.Scene {
     );
   }
 
-  private openUpgradePopup(): void {
-    if (this.upgradePopup) return;
-    this.upgradePopup = new UpgradePopup(
-      this,
-      this.saveManager,
-      () => {
-        this.upgradePopup = null;
-        this.topHud.updateCurrency(this.saveManager.getCoins());
-      },
-      () => {
-        this.scene.launch(SCENE_KEYS.SHOP, { from: SCENE_KEYS.MAIN, tab: 'currency' });
-      },
-    );
-    this.upgradePopup.open();
-  }
-
   // ─── 최고기록 ──────────────────────────────────────────────
 
   private addBestScore(): void {
@@ -521,36 +503,16 @@ export class MainScene extends Phaser.Scene {
     );
   }
 
-  // ─── 하단 버튼 2개 ────────────────────────────────────────
+  // ─── 하단 버튼 ────────────────────────────────────────────
 
   private addBottomButtons(): void {
     const cx = BASE_WIDTH / 2;
     const cy = BASE_HEIGHT * 0.88;
     const btnW = 380;
     const btnH = 120;
-    const gap  = 40;
 
-    // 업그레이드 버튼 (좌)
-    const upgradeX = cx - btnW / 2 - gap / 2;
-    const upgradeBg = this.add.graphics();
-    upgradeBg.fillStyle(0x445599, 1);
-    upgradeBg.fillRoundedRect(upgradeX - btnW / 2, cy - btnH / 2, btnW, btnH, 20);
-    this.add
-      .text(upgradeX, cy, '업그레이드', {
-        fontSize: '48px', fontStyle: 'bold', color: '#ffffff',
-      })
-      .setOrigin(0.5).setDepth(DEPTH.HUD)
-      .setInteractive({ useHandCursor: true })
-      .on('pointerdown', () => {
-        this.openUpgradePopup();
-      })
-      .on('pointerover', () => upgradeBg.setAlpha(0.8))
-      .on('pointerout',  () => upgradeBg.setAlpha(1));
-
-    upgradeBg.setDepth(DEPTH.HUD - 1);
-
-    // 게임 시작 버튼 (우)
-    const startX = cx + btnW / 2 + gap / 2;
+    // 게임 시작 버튼
+    const startX = cx;
     const startBg = this.add.graphics();
     startBg.fillStyle(0x1155cc, 1);
     startBg.fillRoundedRect(startX - btnW / 2, cy - btnH / 2, btnW, btnH, 20);
@@ -612,7 +574,5 @@ export class MainScene extends Phaser.Scene {
     this.missionPopup = null;
     this.attendancePopup?.destroy();
     this.attendancePopup = null;
-    this.upgradePopup?.destroy();
-    this.upgradePopup = null;
   }
 }

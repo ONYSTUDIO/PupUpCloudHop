@@ -32,7 +32,7 @@ import { DirectionWheel } from '@ui/DirectionWheel';
 import { ActionPanel } from '@ui/ActionPanel';
 import { MetaIconPanel } from '@ui/MetaIconPanel';
 import { JumpPatternType } from '@game-types/game';
-import { SCENE_KEYS, DEPTH, EVENTS, buildInitialLayout, ITEM_CONFIG, UPGRADE_CONFIG, BG_CLOUD_BIG_SPEED_X, BG_CLOUD_SMALL_SPEED_X, LANDING_EFFECT_CONFIG, BOSS_CAT } from '@config/constants';
+import { SCENE_KEYS, DEPTH, EVENTS, buildInitialLayout, ITEM_CONFIG, BG_CLOUD_BIG_SPEED_X, BG_CLOUD_SMALL_SPEED_X, LANDING_EFFECT_CONFIG, BOSS_CAT } from '@config/constants';
 import { BASE_WIDTH, BASE_HEIGHT } from '@config/gameConfig';
 import { GAMEPLAY } from '@config/gameplayConfig';
 import { UI_LAYOUT } from '@config/uiLayout';
@@ -227,23 +227,18 @@ export class GameScene extends Phaser.Scene {
     // 초기 diffParams (착지 횟수 기준, DEV startLandings 반영)
     this.currentDiffParams = getDifficultyParams(this.scoreSystem.getLandingCount());
 
-    // 아이템 등장률 업그레이드 multiplier 계산 (1단계: ×0.9, 2단계: ×0.8)
-    const itemRateLevel = this.saveManager.getUpgrades().itemRateLevel;
-    const itemRateReduction = UPGRADE_CONFIG.ITEM_RATE.REDUCTION_BY_LEVEL[itemRateLevel] ?? 0;
-    const itemRateMultiplier = 1 - itemRateReduction;
-
     this.obstacleSystem = new ObstacleSystem(this, this.time.now);
-    this.starItemSystem = new StarItemSystem(this, itemRateMultiplier);
-    this.magnetItemSystem = new MagnetItemSystem(this, itemRateMultiplier);
+    this.starItemSystem = new StarItemSystem(this, 1);
+    this.magnetItemSystem = new MagnetItemSystem(this, 1);
     this.shieldSystem = new ShieldSystem(this);
     this.magnetSystem = new MagnetSystem(this);
-    this.iceItemSystem = new IceItemSystem(this, itemRateMultiplier);
+    this.iceItemSystem = new IceItemSystem(this, 1);
     this.cloudFreezeSystem = new CloudFreezeSystem(this);
     this.characterCapsuleItemSystem = new CharacterCapsuleItemSystem(this);
     this.flyToHudSystem = new FlyToHudSystem(this);
-    this.timeSlowItemSystem = new TimeSlowItemSystem(this, itemRateMultiplier);
+    this.timeSlowItemSystem = new TimeSlowItemSystem(this, 1);
     this.timeSlowSystem = new TimeSlowSystem(this);
-    this.timeBoostItemSystem = new TimeBoostItemSystem(this, itemRateMultiplier);
+    this.timeBoostItemSystem = new TimeBoostItemSystem(this, 1);
     this.timeBoostSystem = new TimeBoostSystem(this);
     this.bossCatSystem = new BossCatSystem(this);
     this.bossCatScrollThisFrame = 0;
@@ -295,9 +290,8 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    // 치트 설정 또는 시작 방어막 업그레이드 적용
-    const shieldUpgradeActive = this.saveManager.getUpgrades().shieldLevel >= 1;
-    if (data?.startWithShield || shieldUpgradeActive) {
+    // 치트 설정으로 시작 방어막 적용
+    if (data?.startWithShield) {
       this.shieldSystem.activate();
     }
     if (data?.startWithMagnet) {
@@ -2079,8 +2073,7 @@ export class GameScene extends Phaser.Scene {
 
   private startRocketMode(): void {
     this.isRocketMode = true;
-    const rocketLevel = this.saveManager.getUpgrades().rocketLevel;
-    this.rocketTimer = UPGRADE_CONFIG.ROCKET.DURATION_BY_LEVEL[rocketLevel] ?? ITEM_CONFIG.ROCKET_DURATION_SEC;
+    this.rocketTimer = ITEM_CONFIG.ROCKET_DURATION_SEC;
     this.rocketLanding = false;
     this.rocketLandTarget = null;
     this.rocketLandTimeout = 0;
