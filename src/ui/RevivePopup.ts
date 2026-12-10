@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { BASE_WIDTH, BASE_HEIGHT } from '@config/baseDimensions';
-import { DEPTH, ITEM_CONFIG } from '@config/constants';
+import { DEPTH } from '@config/constants';
 
 const CX = BASE_WIDTH / 2;
 const CY = BASE_HEIGHT / 2;
@@ -13,21 +13,18 @@ export class RevivePopup {
 
   /**
    * @param revivalItemCount - 보유 중인 부활 아이템 수 (0이면 비활성)
-   * @param diamondCount     - 보유 다이아몬드 수 (REVIVE_DIAMOND_COST 미만이면 비활성)
-   * @param onRevive         - 부활하기 버튼 클릭 (아이템 or 다이아 소비는 호출자가 처리)
+   * @param onRevive         - 부활하기 버튼 클릭 (아이템 소비는 호출자가 처리)
    * @param onForfeit        - 포기하기 클릭
    */
   constructor(
     scene: Phaser.Scene,
     currentScore: number,
     revivalItemCount: number,
-    diamondCount: number,
     onRevive: () => void,
     onForfeit: () => void,
   ) {
-    const hasItem    = revivalItemCount > 0;
-    const hasDiamond = diamondCount >= ITEM_CONFIG.REVIVE_DIAMOND_COST;
-    const canRevive  = hasItem || hasDiamond;
+    const hasItem   = revivalItemCount > 0;
+    const canRevive = hasItem;
 
     // 전체화면 dim
     const dim = scene.add
@@ -54,17 +51,14 @@ export class RevivePopup {
         stroke: '#000022', strokeThickness: 3,
       }).setOrigin(0.5);
 
-    // ── 메인 버튼: 아이템 > 다이아 > 비활성 ─────────────────────
+    // ── 메인 버튼: 아이템 있으면 활성, 없으면 비활성 ─────────────
     let mainLabel: string;
     let mainColor: number;
     if (hasItem) {
       mainLabel = `🔮  부활하기  (아이템 ${revivalItemCount}개 보유)`;
       mainColor = 0x7733cc;
-    } else if (hasDiamond) {
-      mainLabel = `💎  부활하기  (💎${ITEM_CONFIG.REVIVE_DIAMOND_COST}개 사용)`;
-      mainColor = 0x1155cc;
     } else {
-      mainLabel = `부활하기  (재화 부족)`;
+      mainLabel = `부활하기  (아이템 부족)`;
       mainColor = 0x888888;
     }
 

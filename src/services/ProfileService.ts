@@ -34,36 +34,11 @@ export class ProfileService {
     }
   }
 
-  /** 다이아몬드 획득. 반환값: 변경 후 잔액. */
-  async addDiamonds(amount: number): Promise<number> {
-    const { data, error } = await supabase.rpc('add_diamonds', { amount });
-    if (error) throw error;
-    return data as number;
-  }
-
-  /** 다이아몬드 소비. 잔액 부족 시 false 반환. */
-  async spendDiamonds(amount: number): Promise<boolean> {
-    try {
-      await this.addDiamonds(-amount);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
   /** 아이템 조각 획득. 반환값: 변경 후 잔액. */
   async addFragments(amount: number): Promise<number> {
     const { data, error } = await supabase.rpc('add_fragments', { amount });
     if (error) throw error;
     return data as number;
-  }
-
-  /** 다이아몬드 → 코인 단방향 교환 (💎1 = 🪙150) */
-  async exchangeDiamondsToCoins(diamondAmount: number): Promise<boolean> {
-    const spent = await this.spendDiamonds(diamondAmount);
-    if (!spent) return false;
-    await this.addCoins(diamondAmount * 150);
-    return true;
   }
 
   /**
@@ -122,17 +97,6 @@ export class ProfileService {
   async recordFreeRoulette(): Promise<void> {
     const { error } = await supabase.rpc('record_free_roulette');
     if (error) throw error;
-  }
-
-  /**
-   * 유료 스핀 다이아몬드 차감.
-   * 반환값: 차감 후 남은 다이아몬드.
-   * 다이아 부족 or 스핀 소진 시 에러 발생.
-   */
-  async spendPaidRoulette(): Promise<number> {
-    const { data, error } = await supabase.rpc('spend_paid_roulette');
-    if (error) throw error;
-    return data as number;
   }
 
   /** 캐릭터 언락 RPC. 이미 보유 중이면 아무 동작 없음 (ON CONFLICT DO NOTHING). */

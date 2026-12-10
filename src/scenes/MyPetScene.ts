@@ -212,17 +212,11 @@ export class MyPetScene extends Phaser.Scene {
       fontSize: '52px', color: '#FFFFFF', fontStyle: 'bold',
     }).setOrigin(0.5, 0.5);
 
-    // Coin & Diamond (top-right)
-    const coins    = this.saveManager.getCoins();
-    const diamonds = this.saveManager.getDiamonds();
+    // Coin (top-right)
+    const coins = this.saveManager.getCoins();
 
-    this.add.text(BASE_WIDTH - 320, HUD_H / 2, '🪙', { fontSize: '34px' }).setOrigin(0.5, 0.5);
-    this.add.text(BASE_WIDTH - 290, HUD_H / 2, coins.toLocaleString(), {
-      fontSize: '32px', color: '#FFFFFF', fontStyle: 'bold',
-    }).setOrigin(0, 0.5);
-
-    this.add.text(BASE_WIDTH - 160, HUD_H / 2, '💎', { fontSize: '34px' }).setOrigin(0.5, 0.5);
-    this.add.text(BASE_WIDTH - 130, HUD_H / 2, diamonds.toLocaleString(), {
+    this.add.text(BASE_WIDTH - 160, HUD_H / 2, '🪙', { fontSize: '34px' }).setOrigin(0.5, 0.5);
+    this.add.text(BASE_WIDTH - 130, HUD_H / 2, coins.toLocaleString(), {
       fontSize: '32px', color: '#FFFFFF', fontStyle: 'bold',
     }).setOrigin(0, 0.5);
   }

@@ -48,7 +48,6 @@ export interface SaveData {
   gamesPlayed: number;
   soundEnabled: boolean;
   coins: number;
-  diamonds: number;
   ownedSkins: string[];
   equippedSkin: string;
   lastRouletteDate: string;       // 'YYYY-MM-DD' — 마지막 무료 스핀 날짜

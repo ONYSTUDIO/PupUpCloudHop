@@ -33,7 +33,6 @@ const WHEEL_R = 220;
 const BTN_Y = 1065;
 const BTN_W = 460;
 const BTN_H = 110;
-const PAID_COSTS = [2, 3, 5] as const;
 
 export class RouletteScene extends Phaser.Scene {
   private saveManager!: SaveManager;
@@ -96,7 +95,7 @@ export class RouletteScene extends Phaser.Scene {
   }
 
   private currencyStr(): string {
-    return `🪙 ${this.saveManager.getCoins()}   💎 ${this.saveManager.getDiamonds()}`;
+    return `🪙 ${this.saveManager.getCoins()}`;
   }
 
   // ── Roulette wheel ────────────────────────────────────────────
@@ -203,37 +202,22 @@ export class RouletteScene extends Phaser.Scene {
 
   private refreshSpinUI(): void {
     const canFree = this.saveManager.canFreeRoulette();
-    const paidUsed = this.saveManager.getPaidRouletteSpinsToday();
-    const canPaid = paidUsed < PAID_COSTS.length;
-    const canSpin = canFree || canPaid;
 
     this.spinBtnBg.clear();
-    const color = !canSpin ? 0x555555 : canFree ? 0x1a9944 : 0x1a55cc;
+    const color = !canFree ? 0x555555 : 0x1a9944;
     const bx = CX - BTN_W / 2;
     const by = BTN_Y - BTN_H / 2;
     this.spinBtnBg.fillStyle(color, 1);
     this.spinBtnBg.fillRoundedRect(bx, by, BTN_W, BTN_H, 26);
-    this.spinBtnBg.lineStyle(3, 0xffffff, canSpin ? 0.7 : 0.25);
+    this.spinBtnBg.lineStyle(3, 0xffffff, canFree ? 0.7 : 0.25);
     this.spinBtnBg.strokeRoundedRect(bx, by, BTN_W, BTN_H, 26);
 
-    if (!canSpin) {
-      this.spinBtnLabel.setText('스핀 완료');
-    } else if (canFree) {
-      this.spinBtnLabel.setText('✨ 무료 스핀!');
-    } else {
-      this.spinBtnLabel.setText(`💎 ${PAID_COSTS[paidUsed]}  스핀하기`);
-    }
+    this.spinBtnLabel.setText(canFree ? '✨ 무료 스핀!' : '스핀 완료');
 
-    if (canFree) {
-      this.statusText.setText('오늘 무료 스핀 1회 남음!');
-    } else if (canPaid) {
-      this.statusText.setText(`유료 스핀 ${paidUsed}/${PAID_COSTS.length} 사용`);
-    } else {
-      this.statusText.setText('');
-    }
+    this.statusText.setText(canFree ? '오늘 무료 스핀 1회 남음!' : '');
 
     this.exhaustedText.setText(
-      !canSpin ? '오늘은 더 이상 스핀할 수 없어요\n내일 다시 도전하세요! 😊' : '',
+      !canFree ? '오늘은 더 이상 스핀할 수 없어요\n내일 다시 도전하세요! 😊' : '',
     );
   }
 
@@ -264,23 +248,12 @@ export class RouletteScene extends Phaser.Scene {
     if (this.spinning) return;
 
     const canFree = this.saveManager.canFreeRoulette();
-    const paidUsed = this.saveManager.getPaidRouletteSpinsToday();
-    if (!canFree && paidUsed >= PAID_COSTS.length) return;
+    if (!canFree) return;
 
-    if (canFree) {
-      this.saveManager.recordFreeRoulette();
-      profileService.recordFreeRoulette().catch((e: unknown) => {
-        console.warn('[Roulette] recordFreeRoulette sync failed:', e);
-      });
-    } else {
-      if (!this.saveManager.spendPaidRoulette()) {
-        this.showToast('💎 다이아몬드가 부족합니다');
-        return;
-      }
-      profileService.spendPaidRoulette().catch((e: unknown) => {
-        console.warn('[Roulette] spendPaidRoulette sync failed:', e);
-      });
-    }
+    this.saveManager.recordFreeRoulette();
+    profileService.recordFreeRoulette().catch((e: unknown) => {
+      console.warn('[Roulette] recordFreeRoulette sync failed:', e);
+    });
 
     this.spinning = true;
     const ri = this.pickRewardIndex();

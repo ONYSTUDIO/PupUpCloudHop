@@ -250,7 +250,6 @@ export class GameScene extends Phaser.Scene {
     this.topHud = new TopHud(
       this,
       this.saveManager.getCoins(),
-      this.saveManager.getDiamonds(),
       () => this.togglePause(),
     );
     this.scoreHud = new ScoreHud(this, this.saveManager.getBestScore());

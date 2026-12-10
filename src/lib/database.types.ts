@@ -10,7 +10,6 @@ export interface Database {
           avatar_url: string | null;
           login_type: number;
           coins: number;
-          diamonds: number;
           best_score: number;
           best_landings: number;
           total_play_count: number;
@@ -25,7 +24,6 @@ export interface Database {
           avatar_url?: string | null;
           login_type?: number;
           coins?: number;
-          diamonds?: number;
           best_score?: number;
           best_landings?: number;
           total_play_count?: number;
@@ -39,7 +37,6 @@ export interface Database {
           avatar_url?: string | null;
           login_type?: number;
           coins?: number;
-          diamonds?: number;
           best_score?: number;
           best_landings?: number;
           total_play_count?: number;
@@ -107,17 +104,9 @@ export interface Database {
         Args: { amount: number };
         Returns: number;
       };
-      add_diamonds: {
-        Args: { amount: number };
-        Returns: number;
-      };
       record_free_roulette: {
         Args: Record<string, never>;
         Returns: void;
-      };
-      spend_paid_roulette: {
-        Args: Record<string, never>;
-        Returns: number;
       };
       add_fragments: {
         Args: { amount: number };

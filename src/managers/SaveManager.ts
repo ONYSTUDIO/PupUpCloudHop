@@ -37,7 +37,6 @@ const DEFAULT_SAVE: SaveData = {
   gamesPlayed: 0,
   soundEnabled: true,
   coins: 0,
-  diamonds: 0,
   ownedSkins: ['dog_default'],
   equippedSkin: 'dog_default',
   lastRouletteDate: '',
@@ -85,7 +84,6 @@ export class SaveManager {
   isSoundEnabled(): boolean { return this.data.soundEnabled; }
 
   getCoins(): number { return this.data.coins; }
-  getDiamonds(): number { return this.data.diamonds; }
   getOwnedSkins(): string[] { return [...this.data.ownedSkins]; }
   getEquippedSkin(): string { return this.data.equippedSkin; }
 
@@ -97,18 +95,6 @@ export class SaveManager {
   spendCoins(amount: number): boolean {
     if (this.data.coins < amount) return false;
     this.data.coins -= amount;
-    this.persist();
-    return true;
-  }
-
-  addDiamonds(amount: number): void {
-    this.data.diamonds = Math.max(0, this.data.diamonds + amount);
-    this.persist();
-  }
-
-  spendDiamonds(amount: number): boolean {
-    if (this.data.diamonds < amount) return false;
-    this.data.diamonds -= amount;
     this.persist();
     return true;
   }
@@ -165,23 +151,6 @@ export class SaveManager {
     this.data.lastRouletteDate = '';
     this.data.roulettePaidSpinsToday = 0;
     this.persist();
-  }
-
-  /**
-   * 유료 스핀 비용을 지불하고 기록. 성공 시 true.
-   * 비용: 1회째=2다이아, 2회째=3다이아, 3회째=5다이아
-   */
-  spendPaidRoulette(): boolean {
-    const costs = [2, 3, 5];
-    const used = this.getPaidRouletteSpinsToday();
-    if (used >= costs.length) return false;
-    const cost = costs[used]!;
-    if (!this.spendDiamonds(cost)) return false;
-    const today = this.todayString();
-    this.data.lastRouletteDate = today;
-    this.data.roulettePaidSpinsToday = used + 1;
-    this.persist();
-    return true;
   }
 
   // ─────────────────────────────────────────────────────────
@@ -301,13 +270,6 @@ export class SaveManager {
   }
 
   // ─────────────────────────────────────────────────────────────────────
-
-  /** 다이아몬드 1개 = 코인 150개, 단방향 교환 */
-  exchangeDiamondsToCoins(diamondAmount: number): boolean {
-    if (!this.spendDiamonds(diamondAmount)) return false;
-    this.addCoins(diamondAmount * 150);
-    return true;
-  }
 
   // ─── 캐릭터 ──────────────────────────────────────────────
 

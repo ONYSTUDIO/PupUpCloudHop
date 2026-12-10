@@ -9,12 +9,9 @@ const C = {
   PANEL:        0x16213e,
   CARD:         0x0f3460,
   CARD_OWNED:   0x1a4a2a,
-  CARD_DIA_PKG: 0x1a0a3a,   // 다이아 패키지 카드
   CARD_COIN_PKG:0x1e1800,   // 코인 패키지 카드
-  CARD_EXCHANGE:0x0a2030,   // 교환 카드
   CARD_MISC:    0x1e1028,   // 광고제거·스타터 카드
   ACCENT:       0x4fc3f7,
-  DIAMOND:      0x82eeff,   // 다이아몬드 하이라이트
   GOLD:         0xffd700,
   GREEN:        0x4caf50,
   PURPLE:       0xab47bc,
@@ -45,8 +42,8 @@ const TABS: TabDef[] = [
 ];
 
 // ─── 아이템 타입 ───────────────────────────────────────────────
-type CurrencyType = 'free' | 'coin' | 'diamond' | 'iap';
-type CardCategory = 'default' | 'diamond_pkg' | 'coin_pkg' | 'frag_pkg' | 'exchange' | 'misc';
+type CurrencyType = 'free' | 'coin' | 'iap';
+type CardCategory = 'default' | 'coin_pkg' | 'frag_pkg' | 'misc';
 
 interface ShopItem {
   id: string;
@@ -91,10 +88,6 @@ const BOOSTER_ITEMS: ShopItem[] = [
 // UPGRADE_ITEMS 는 renderUpgradeTab()에서 직접 UPGRADE_CONFIG를 참조하므로 삭제
 
 const CURRENCY_ITEMS: ShopItem[] = [
-  // 💎 다이아몬드 패키지 (IAP)
-  { id: 'dia_s', name: '다이아 소',  desc: '💎 15개',              icon: '💎', price: '$0.99', currency: 'iap', category: 'diamond_pkg' },
-  { id: 'dia_m', name: '다이아 중',  desc: '💎 45개 (+5 보너스)',  icon: '💎', price: '$1.99', currency: 'iap', category: 'diamond_pkg' },
-  { id: 'dia_l', name: '다이아 대',  desc: '💎 120개 (+20 보너스)', icon: '💎', price: '$4.99', currency: 'iap', category: 'diamond_pkg' },
   // 🪙 코인 패키지 (IAP)
   { id: 'coin_s', name: '코인 소',   desc: '🪙 300개',                  icon: '🪙', price: '$0.99', currency: 'iap', category: 'coin_pkg' },
   { id: 'coin_m', name: '코인 중',   desc: '🪙 800개 (+60 보너스)',     icon: '🪙', price: '$1.99', currency: 'iap', category: 'coin_pkg' },
@@ -103,8 +96,6 @@ const CURRENCY_ITEMS: ShopItem[] = [
   { id: 'frag_s', name: '조각 소',   desc: '🧩 30개',                        icon: '🧩', price: '$0.99', currency: 'iap', category: 'frag_pkg' },
   { id: 'frag_m', name: '조각 중',   desc: '🧩 90개 (+10 보너스)',           icon: '🧩', price: '$1.99', currency: 'iap', category: 'frag_pkg' },
   { id: 'frag_l', name: '조각 대',   desc: '🧩 230개 (+30 보너스)',          icon: '🧩', price: '$4.99', currency: 'iap', category: 'frag_pkg' },
-  // 💱 다이아 → 코인 교환
-  { id: 'dia_exchange', name: '💎 → 🪙 교환', desc: '다이아몬드 1개를 코인 150개로 교환', icon: '🔄', price: 1, currency: 'diamond', category: 'exchange' },
   // 기타 IAP
   { id: 'no_ads',  name: '광고 제거',   desc: '영구 광고 없음',                               icon: '🚫', price: '$2.99', currency: 'iap', category: 'misc' },
   { id: 'starter', name: '🔥 스타터 팩', desc: '우주복 강아지 + 🪙200 + 광고 제거 (신규 1회)', icon: '🎁', price: '$2.99', currency: 'iap', category: 'misc' },
@@ -134,7 +125,6 @@ export class ShopScene extends Phaser.Scene {
   private contentContainer!: Phaser.GameObjects.Container;
 
   private coinText!: Phaser.GameObjects.Text;
-  private diamondText!: Phaser.GameObjects.Text;
   private fragmentsText!: Phaser.GameObjects.Text;
 
   // ─── 스크롤 상태 ──────────────────────────────────────────────
@@ -208,15 +198,15 @@ export class ShopScene extends Phaser.Scene {
   }
 
   /**
-   * 헤더 우측: [💎 n] [🪙 n] 두 재화 뱃지를 나란히 표시
+   * 헤더 우측: [🧩 n] [🪙 n] 두 재화 뱃지를 나란히 표시
    */
   private drawCurrencyBadges(): void {
-    const badgeH   = 72;
-    const badgeW   = 230;
+    const badgeH     = 72;
+    const badgeW     = 230;
     const fragBadgeW = 200;
-    const gap      = 14;
-    const rightPad = 24;
-    const midY     = HEADER_H / 2;
+    const gap        = 14;
+    const rightPad   = 24;
+    const midY       = HEADER_H / 2;
 
     // ── 코인 뱃지 (맨 오른쪽) ──
     const coinX = BASE_WIDTH - rightPad - badgeW;
@@ -233,23 +223,8 @@ export class ShopScene extends Phaser.Scene {
       color: '#ffd700',
     }).setOrigin(0, 0.5);
 
-    // ── 다이아 뱃지 (코인 왼쪽) ──
-    const diaX = coinX - gap - badgeW;
-    const diaBg = this.add.graphics();
-    diaBg.fillStyle(0x0a0820, 0.95);
-    diaBg.fillRoundedRect(diaX, midY - badgeH / 2, badgeW, badgeH, 36);
-    diaBg.lineStyle(2, C.DIAMOND, 0.9);
-    diaBg.strokeRoundedRect(diaX, midY - badgeH / 2, badgeW, badgeH, 36);
-
-    this.add.text(diaX + 18, midY, '💎', { fontSize: '46px' }).setOrigin(0, 0.5);
-    this.diamondText = this.add.text(diaX + 72, midY, this.saveManager.getDiamonds().toLocaleString(), {
-      fontSize: '40px',
-      fontStyle: 'bold',
-      color: '#82eeff',
-    }).setOrigin(0, 0.5);
-
-    // ── 조각 뱃지 (다이아 왼쪽) ──
-    const fragX = diaX - gap - fragBadgeW;
+    // ── 조각 뱃지 (코인 왼쪽) ──
+    const fragX = coinX - gap - fragBadgeW;
     const fragBg = this.add.graphics();
     fragBg.fillStyle(0x1a0a2e, 0.95);
     fragBg.fillRoundedRect(fragX, midY - badgeH / 2, fragBadgeW, badgeH, 36);
@@ -655,11 +630,6 @@ export class ShopScene extends Phaser.Scene {
   private renderCurrencyTab(): number {
     const sections: { label: string; color: number; items: ShopItem[] }[] = [
       {
-        label: '💎 다이아몬드 패키지',
-        color: C.DIAMOND,
-        items: CURRENCY_ITEMS.filter(i => i.category === 'diamond_pkg'),
-      },
-      {
         label: '🪙 코인 패키지',
         color: C.GOLD,
         items: CURRENCY_ITEMS.filter(i => i.category === 'coin_pkg'),
@@ -668,11 +638,6 @@ export class ShopScene extends Phaser.Scene {
         label: '🧩 조각 패키지',
         color: C.PURPLE,
         items: CURRENCY_ITEMS.filter(i => i.category === 'frag_pkg'),
-      },
-      {
-        label: '💱 교환',
-        color: C.ACCENT,
-        items: CURRENCY_ITEMS.filter(i => i.category === 'exchange'),
       },
       {
         label: '🎁 기타',
@@ -764,10 +729,8 @@ export class ShopScene extends Phaser.Scene {
   private cardBgColor(item: ShopItem, status: 'equipped' | 'owned' | 'locked'): number {
     if (status === 'equipped' || status === 'owned') return C.CARD_OWNED;
     switch (item.category) {
-      case 'diamond_pkg': return C.CARD_DIA_PKG;
       case 'coin_pkg':    return C.CARD_COIN_PKG;
       case 'frag_pkg':    return 0x1a0a2e;
-      case 'exchange':    return C.CARD_EXCHANGE;
       case 'misc':        return C.CARD_MISC;
       default:
         if (item.currency === 'iap') return 0x1e0a2e;
@@ -778,10 +741,8 @@ export class ShopScene extends Phaser.Scene {
   private cardBorderColor(item: ShopItem, status: 'equipped' | 'owned' | 'locked'): number {
     if (status === 'equipped') return C.ACCENT;
     switch (item.category) {
-      case 'diamond_pkg': return C.DIAMOND;
       case 'coin_pkg':    return C.GOLD;
       case 'frag_pkg':    return C.PURPLE;
-      case 'exchange':    return C.ACCENT;
       case 'misc':        return C.PURPLE;
       default:
         if (item.currency === 'iap') return C.PURPLE;
@@ -824,11 +785,6 @@ export class ShopScene extends Phaser.Scene {
       case 'coin': {
         const label = `🪙 ${(item.price as number).toLocaleString()}`;
         this.makeBadgeBtn(bX, bY, bW, label, C.GOLD, '#0d0d1a', () => this.handlePurchase(item, tab));
-        break;
-      }
-      case 'diamond': {
-        const label = `💎 ${item.price}`;
-        this.makeBadgeBtn(bX, bY, bW, label, C.DIAMOND, '#0d0d1a', () => this.handlePurchase(item, tab));
         break;
       }
       case 'iap': {
@@ -909,30 +865,6 @@ export class ShopScene extends Phaser.Scene {
         return;
       }
 
-      case 'diamond': {
-        // 교환: 다이아 1개 → 코인 150개
-        if (item.id === 'dia_exchange') {
-          if (!this.saveManager.exchangeDiamondsToCoins(1)) {
-            this.showToast('다이아몬드가 부족합니다 💎');
-            return;
-          }
-          this.refreshCurrencyDisplay();
-          this.showToast('💎 1개 → 🪙 150개 교환 완료!');
-          return;
-        }
-        // 다이아 소모 일반 구매
-        const price = item.price as number;
-        if (!this.saveManager.spendDiamonds(price)) {
-          this.showToast('다이아몬드가 부족합니다 💎');
-          return;
-        }
-        this.refreshCurrencyDisplay();
-        this.contentContainer.removeAll(true);
-        this.renderTab(tab);
-        this.showToast(`${item.name} 구매 완료!`);
-        return;
-      }
-
       default:
         return;
     }
@@ -942,7 +874,6 @@ export class ShopScene extends Phaser.Scene {
 
   private refreshCurrencyDisplay(): void {
     this.coinText.setText(this.saveManager.getCoins().toLocaleString());
-    this.diamondText.setText(this.saveManager.getDiamonds().toLocaleString());
     this.fragmentsText.setText(this.saveManager.getFragments().toLocaleString());
   }
 

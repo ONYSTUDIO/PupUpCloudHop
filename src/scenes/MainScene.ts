@@ -41,13 +41,12 @@ export class MainScene extends Phaser.Scene {
 
   create(): void {
     this.saveManager = new SaveManager();
-    const coins    = this.saveManager.getCoins();
-    const diamonds = this.saveManager.getDiamonds();
+    const coins = this.saveManager.getCoins();
 
     this.drawBackground();
 
     // TopHud (일시정지 버튼 없음)
-    this.topHud = new TopHud(this, coins, diamonds);
+    this.topHud = new TopHud(this, coins);
 
     // 프로필 비동기 갱신
     void this.initHudProfile();
@@ -376,10 +375,7 @@ export class MainScene extends Phaser.Scene {
       this,
       this.saveManager,
       () => {
-        this.topHud.updateCurrency(
-          this.saveManager.getCoins(),
-          this.saveManager.getDiamonds(),
-        );
+        this.topHud.updateCurrency(this.saveManager.getCoins());
         this.refreshAttendanceBadge();
       },
       () => {
@@ -394,10 +390,7 @@ export class MainScene extends Phaser.Scene {
       this,
       this.saveManager,
       () => {
-        this.topHud.updateCurrency(
-          this.saveManager.getCoins(),
-          this.saveManager.getDiamonds(),
-        );
+        this.topHud.updateCurrency(this.saveManager.getCoins());
         this.refreshMissionBadge();
       },
       () => {
@@ -415,10 +408,7 @@ export class MainScene extends Phaser.Scene {
       this.saveManager,
       () => {
         this.upgradePopup = null;
-        this.topHud.updateCurrency(
-          this.saveManager.getCoins(),
-          this.saveManager.getDiamonds(),
-        );
+        this.topHud.updateCurrency(this.saveManager.getCoins());
       },
       () => {
         this.scene.launch(SCENE_KEYS.SHOP, { from: SCENE_KEYS.MAIN, tab: 'currency' });

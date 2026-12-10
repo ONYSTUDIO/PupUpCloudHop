@@ -6,7 +6,7 @@ import { UI_LAYOUT } from '@config/uiLayout';
 const TOP  = UI_LAYOUT.hud.top;   // 40
 const SIDE = UI_LAYOUT.hud.side;  // 24
 
-// Row 1: [프로필]  [🪙 코인][💎 다이아]  [⏸]
+// Row 1: [프로필]  [🪙 코인]  [⏸]
 const ROW1_CY = TOP + 52;
 
 // 프로필 (좌)
@@ -16,8 +16,7 @@ const NAME_X    = AVATAR_CX + AVATAR_R + 14;
 
 // 재화 (중앙)
 const CX        = BASE_WIDTH / 2;        // 540
-const COIN_X    = CX - 80;              // 460 — 코인 우측 정렬 기준
-const DIAMOND_X = CX + 80;              // 620 — 다이아 좌측 정렬 기준
+const COIN_X    = CX;                    // 540 — 코인 중앙 정렬 기준
 const CURRENCY_FS = '44px';
 
 // 일시정지 (우)
@@ -31,7 +30,6 @@ export class TopHud {
 
   // 재화 (Row 1 중앙)
   private coinText: Phaser.GameObjects.Text;
-  private diamondText: Phaser.GameObjects.Text;
 
   // 일시정지 (Row 1 우, onPause 있을 때만 생성)
   private pauseBtn: Phaser.GameObjects.Text | null = null;
@@ -39,7 +37,6 @@ export class TopHud {
   constructor(
     scene: Phaser.Scene,
     initialCoins: number,
-    initialDiamonds: number,
     onPause?: () => void,
   ) {
     // ─── Row 1 좌: 프로필 ────────────────────────────────────
@@ -66,14 +63,7 @@ export class TopHud {
         fontSize: CURRENCY_FS, fontStyle: 'bold',
         color: '#ffcc00', stroke: '#442200', strokeThickness: 4,
       })
-      .setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.HUD);
-
-    this.diamondText = scene.add
-      .text(DIAMOND_X, ROW1_CY, `💎 ${initialDiamonds}`, {
-        fontSize: CURRENCY_FS, fontStyle: 'bold',
-        color: '#66ddff', stroke: '#003344', strokeThickness: 4,
-      })
-      .setOrigin(0, 0.5).setScrollFactor(0).setDepth(DEPTH.HUD);
+      .setOrigin(0.5, 0.5).setScrollFactor(0).setDepth(DEPTH.HUD);
 
     // ─── Row 1 우: 일시정지 (onPause 있을 때만) ──────────────
     if (onPause) {
@@ -95,9 +85,8 @@ export class TopHud {
     this.nameText.setText(displayName);
   }
 
-  updateCurrency(coins: number, diamonds: number): void {
+  updateCurrency(coins: number): void {
     this.coinText.setText(`🪙 ${coins}`);
-    this.diamondText.setText(`💎 ${diamonds}`);
   }
 
   destroy(): void {
@@ -105,7 +94,6 @@ export class TopHud {
     this.avatarInitial.destroy();
     this.nameText.destroy();
     this.coinText.destroy();
-    this.diamondText.destroy();
     this.pauseBtn?.destroy();
   }
 
